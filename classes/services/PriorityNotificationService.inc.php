@@ -238,7 +238,7 @@ class PriorityNotificationService
      * Process scheduled reminders and send consolidated daily Journal Manager digests.
      * Includes missed-task catch-up: if the previous run missed working day(s) and today is either a working day
      * or catching up on a missed working day, evaluates and sends one consolidated digest per assigned user
-     * for the latest due working date without spamming duplicate emails!
+     * for the latest due working date without sending duplicate emails.
      *
      * @param int[] $enabledContextIds
      * @param string $baseDashboardUrl
@@ -395,6 +395,10 @@ class PriorityNotificationService
 
     /**
      * Extract actionable digest entries for a single synchronized article snapshot.
+     *
+     * @param array $snap
+     * @param string $effectiveWorkingDate
+     * @return array
      */
     protected function extractDigestItemsForArticle($snap, $effectiveWorkingDate)
     {
@@ -543,6 +547,14 @@ class PriorityNotificationService
 
     /**
      * Deliver an email using OJS 3.3's native Mail class (or test transport override).
+     *
+     * @param string $toEmail
+     * @param string $toName
+     * @param string $subject
+     * @param string $body
+     * @param string|null $fromEmail
+     * @param string $fromName
+     * @return bool
      */
     protected function deliverEmail($toEmail, $toName, $subject, $body, $fromEmail = null, $fromName = '')
     {

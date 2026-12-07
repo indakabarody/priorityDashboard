@@ -243,6 +243,14 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Compute Reed-Solomon error correction and interleave blocks.
+	 *
+	 * @param int[] $dataCodewords
+	 * @param int $ecPerBlock
+	 * @param int $g1Blocks
+	 * @param int $g1DataCw
+	 * @param int $g2Blocks
+	 * @param int $g2DataCw
+	 * @return int[]
 	 */
 	protected function interleaveWithEcc($dataCodewords, $ecPerBlock, $g1Blocks, $g1DataCw, $g2Blocks, $g2DataCw) {
 		$generator = $this->buildReedSolomonGenerator($ecPerBlock);
@@ -283,6 +291,10 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Multiply two elements in GF(256) with primitive polynomial 0x11D.
+	 *
+	 * @param int $x
+	 * @param int $y
+	 * @return int
 	 */
 	protected function gfMultiply($x, $y) {
 		$z = 0;
@@ -295,6 +307,9 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Build Reed-Solomon generator polynomial of given degree.
+	 *
+	 * @param int $degree
+	 * @return int[]
 	 */
 	protected function buildReedSolomonGenerator($degree) {
 		$poly = array_fill(0, $degree, 0);
@@ -314,6 +329,10 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Compute Reed-Solomon remainder codewords for a data block.
+	 *
+	 * @param int[] $data
+	 * @param int[] $generator
+	 * @return int[]
 	 */
 	protected function computeReedSolomonRemainder($data, $generator) {
 		$degree = count($generator);
@@ -560,6 +579,9 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Compute ISO/IEC 18004 mask penalty score.
+	 *
+	 * @param array $matrix
+	 * @return int
 	 */
 	protected function calculatePenalty($matrix) {
 		$dim = count($matrix);
@@ -627,6 +649,12 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Pure-PHP grayscale PNG encoder fallback using standard zlib compression.
+	 *
+	 * @param array $matrix
+	 * @param int $pixelDim
+	 * @param int $moduleSize
+	 * @param int $margin
+	 * @return string Raw PNG binary bytes
 	 */
 	protected function encodeRawGrayscalePng($matrix, $pixelDim, $moduleSize, $margin) {
 		$size = count($matrix);

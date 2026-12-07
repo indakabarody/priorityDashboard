@@ -44,6 +44,10 @@ class PriorityAuthorHandler extends Handler
 
     /**
      * Redirect bare /priority index to 404 or expired state.
+     *
+     * @param array $args
+     * @param PKPRequest $request
+     * @return void
      */
     public function index($args, $request)
     {
@@ -345,6 +349,9 @@ class PriorityAuthorHandler extends Handler
 
     /**
      * Prepare standalone public Smarty TemplateManager without any OJS backend/dashboard links.
+     *
+     * @param PKPRequest $request
+     * @return TemplateManager
      */
     protected function preparePublicTemplate($request)
     {

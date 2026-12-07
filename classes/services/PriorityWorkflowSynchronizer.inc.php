@@ -710,6 +710,13 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Evaluate whether Initial Screening requires a repeating 3-working-day Turnitin re-check reminder.
+	 *
+	 * @param PriorityArticle $priorityArticle
+	 * @param object $subRow
+	 * @param array $holidayMap
+	 * @param string $now
+	 * @param int[]|null $workingDays
+	 * @return array
 	 */
 	protected function evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now, $workingDays = null) {
 		$receivedAt = $priorityArticle->getTurnitinRevisionReceivedAt();
@@ -748,6 +755,20 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Process revision requests & post-revision verification sub-rounds within a review round.
+	 *
+	 * @param int $submissionId
+	 * @param int $roundNum
+	 * @param array $roundDecisions
+	 * @param array $submissionFiles
+	 * @param bool $nextRoundExists
+	 * @param object $subRow
+	 * @param array $nextRoundCfg
+	 * @param bool $roundNotEvaluated
+	 * @param int $approachingThreshold
+	 * @param array $holidayMap
+	 * @param string $now
+	 * @param int[]|null $workingDays
+	 * @return array
 	 */
 	protected function processRoundRevisionDecisions(
 		$submissionId,
@@ -801,7 +822,7 @@ class PriorityWorkflowSynchronizer {
 				));
 
 				// If a new review_round row (R+1) was opened for Resubmit, R+1 handles the 3-day SLA;
-				// still record author pause if no sub-round is needed, OR if staying in same round, track 3-day verification sub-round!
+				// still record author pause if no sub-round is needed, or if staying in same round, track 3-day verification sub-round
 				if (!$nextRoundExists || $nextDecisionInSameRound) {
 					$subRoundIndex++;
 					$subCompletedAt = $nextDecisionInSameRound
@@ -811,7 +832,7 @@ class PriorityWorkflowSynchronizer {
 							: null);
 
 					// Start from decision date with accumulatedPausedDays = pauseDays so netDays excludes author wait
-					// and dueAt = revisionUploadedAt + 3 working days!
+					// and dueAt = revisionUploadedAt + 3 working days
 					$eval = $this->slaService->evaluateStage([
 						'startedAt' => $revisionFile['updatedAt'],
 						'completedAt' => $subCompletedAt,
@@ -852,7 +873,7 @@ class PriorityWorkflowSynchronizer {
 					];
 				}
 			} elseif (!$nextDecisionInSameRound && !$nextRoundExists && ((int) $subRow->stage_id === self::OJS_STAGE_EXTERNAL_REVIEW || (int) $subRow->stage_id === self::OJS_STAGE_INTERNAL_REVIEW) && (int) $subRow->status === self::OJS_STATUS_QUEUED) {
-				// Currently waiting for author to upload revisions! Pause SLA clock
+				// Currently waiting for author to upload revisions; pause SLA clock
 				$subRoundIndex++;
 				$eval = $this->slaService->evaluateStage([
 					'startedAt' => $dec['dateDecided'],
@@ -898,6 +919,10 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Fetch journal metadata safely via Capsule.
+	 *
+	 * @param int $contextId
+	 * @param string $locale
+	 * @return array
 	 */
 	protected function fetchJournalInfo($contextId, $locale) {
 		$journal = Capsule::table('journals')->where('journal_id', (int) $contextId)->first();
@@ -932,6 +957,10 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Fetch publication title, live correspondent (primary_contact_id) email, and issue plotting details.
+	 *
+	 * @param object $subRow
+	 * @param string $locale
+	 * @return array
 	 */
 	protected function fetchPublicationAndCorrespondent($subRow, $locale) {
 		$pubQuery = Capsule::table('publications');
@@ -1031,6 +1060,11 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Format Issue label (Vol, Number, Year, Title) when plotted to an issue.
+	 *
+	 * @param int $issueId
+	 * @param string $locale
+	 * @param string $fallbackLocale
+	 * @return string|null
 	 */
 	protected function fetchIssueLabel($issueId, $locale, $fallbackLocale) {
 		if (!Capsule::schema()->hasTable('issues')) {
@@ -1301,7 +1335,12 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Summarize active/completed reviews for a round and record privacy-safe public log entries.
-	 * NEVER records reviewer names, comments, or recommendations.
+	 * Never records reviewer names, comments, or recommendations.
+	 *
+	 * @param int $submissionId
+	 * @param array $roundAssignments
+	 * @param int $roundNum
+	 * @return array
 	 */
 	protected function summarizeReviewAssignments($submissionId, $roundAssignments, $roundNum) {
 		$assignedCount = 0;

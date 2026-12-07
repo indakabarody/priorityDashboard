@@ -732,6 +732,10 @@ class PriorityDashboardHandler extends Handler
 
     /**
      * Common backend template setup with plugin stylesheet & script.
+     *
+     * @param PKPRequest $request
+     * @param string $pageTitle
+     * @return TemplateManager
      */
     protected function prepareBackendTemplate($request, $pageTitle)
     {
@@ -750,6 +754,11 @@ class PriorityDashboardHandler extends Handler
 
     /**
      * Format a synchronized snapshot into a flat view model for the JM Dashboard table & CSV export.
+     *
+     * @param PKPRequest $request
+     * @param array $snap
+     * @param array $services
+     * @return array
      */
     protected function formatDashboardRow($request, $snap, $services)
     {
@@ -812,6 +821,11 @@ class PriorityDashboardHandler extends Handler
 
     /**
      * Build public author portal URL /{journalPath}/priority/{token}.
+     *
+     * @param PKPRequest $request
+     * @param string|null $journalPath
+     * @param string $plainToken
+     * @return string
      */
     protected function buildAuthorTrackingUrl($request, $journalPath, $plainToken)
     {
@@ -832,6 +846,9 @@ class PriorityDashboardHandler extends Handler
 
     /**
      * Fetch map of context_id => localized journal name.
+     *
+     * @param int[]|null $allowedContextIds
+     * @return array<int, string>
      */
     protected function fetchJournalsMap($allowedContextIds = null)
     {
@@ -865,6 +882,8 @@ class PriorityDashboardHandler extends Handler
 
     /**
      * Fetch map of user_id => "Full Name (username <email>)" for Admin assignment selector.
+     *
+     * @return array<int, string>
      */
     protected function fetchUsersMap()
     {

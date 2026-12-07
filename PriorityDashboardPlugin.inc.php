@@ -517,6 +517,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when an editor decision or reviewer assignment hook fires.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackEditorialSubmissionEvent($hookName, $args)
     {
@@ -529,6 +533,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when a reviewer confirms or declines a review request.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackReviewerConfirmEvent($hookName, $args)
     {
@@ -541,6 +549,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when a reviewer submits a completed review.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackReviewCompletedEvent($hookName, $args)
     {
@@ -556,6 +568,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when an author or editor uploads/updates a submission file.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackSubmissionFileEvent($hookName, $args)
     {
@@ -571,6 +587,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when a submission stage or status is updated.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackSubmissionModifiedEvent($hookName, $args)
     {
@@ -583,6 +603,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when submission status updates.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackSubmissionStatusEvent($hookName, $args)
     {
@@ -595,6 +619,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when a publication is published.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackPublicationPublishedEvent($hookName, $args)
     {
@@ -607,6 +635,10 @@ class PriorityDashboardPlugin extends GenericPlugin
 
     /**
      * Synchronize Priority article when publication metadata (such as issueId plotting) changes.
+     *
+     * @param string $hookName
+     * @param array $args
+     * @return bool
      */
     public function callbackPublicationEditedEvent($hookName, $args)
     {
