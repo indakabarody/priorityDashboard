@@ -1,0 +1,771 @@
+# Copyright (c) 2026 Indaka Barody
+# Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: priorityDashboard 1.0.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07T08:45:00+07:00\n"
+"PO-Revision-Date: 2026-12-07T08:45:00+07:00\n"
+"Last-Translator: Indaka Barody\n"
+"Language-Team: Bahasa Indonesia\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.priorityDashboard.displayName"
+msgstr "Dashboard Priority"
+
+msgid "plugins.generic.priorityDashboard.description"
+msgstr "Menyediakan pengelolaan artikel jalur Priority berbasis SLA, log aktivitas editorial otomatis, pengingat berulang untuk Journal Manager, laporan kepatuhan SLA, serta halaman pemantauan publik berbasis link unik dan QR code bagi author."
+
+msgid "plugins.generic.priorityDashboard.nav.menuTitle"
+msgstr "Dashboard Priority"
+
+msgid "plugins.generic.priorityDashboard.nav.complianceReport"
+msgstr "Laporan Kepatuhan"
+
+msgid "plugins.generic.priorityDashboard.nav.administration"
+msgstr "Pengaturan SLA & Hak Akses"
+
+msgid "plugins.generic.priorityDashboard.badge.priority"
+msgstr "Priority"
+
+msgid "plugins.generic.priorityDashboard.header.activeReminders"
+msgstr "{$count} pengingat Priority aktif"
+
+msgid "plugins.generic.priorityDashboard.dashboard.heading"
+msgstr "Priority Manager"
+
+msgid "plugins.generic.priorityDashboard.dashboard.subheading"
+msgstr "Pantau status SLA seluruh artikel Priority, kelola catatan, dan bagikan link pemantauan ke author."
+
+msgid "plugins.generic.priorityDashboard.kpi.active"
+msgstr "Aktif"
+
+msgid "plugins.generic.priorityDashboard.status.onTrack"
+msgstr "Sesuai"
+
+msgid "plugins.generic.priorityDashboard.status.approaching"
+msgstr "Mendekati Tenggat"
+
+msgid "plugins.generic.priorityDashboard.status.overdue"
+msgstr "Overdue"
+
+msgid "plugins.generic.priorityDashboard.status.overdueWithDays"
+msgstr "Overdue +{$days}"
+
+msgid "plugins.generic.priorityDashboard.status.delayedReport"
+msgstr "Terlambat"
+
+msgid "plugins.generic.priorityDashboard.status.waitingAuthor"
+msgstr "Menunggu Author"
+
+msgid "plugins.generic.priorityDashboard.status.waitingParty"
+msgstr "Menunggu Pihak Lain"
+
+msgid "plugins.generic.priorityDashboard.status.notEvaluated"
+msgstr "Tidak Dinilai"
+
+msgid "plugins.generic.priorityDashboard.status.followingPlot"
+msgstr "Menyesuaikan Plotting Editor"
+
+msgid "plugins.generic.priorityDashboard.status.completed"
+msgstr "Selesai"
+
+msgid "plugins.generic.priorityDashboard.status.declined"
+msgstr "Ditolak"
+
+msgid "plugins.generic.priorityDashboard.status.pending"
+msgstr "Menunggu"
+
+msgid "plugins.generic.priorityDashboard.status.pausedShort"
+msgstr "Dijeda"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.onTrack"
+msgstr "Sesuai"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.needsAttention"
+msgstr "Perlu Perhatian"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.pastTarget"
+msgstr "Melewati Target"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.waitingParty"
+msgstr "Menunggu Pihak Lain"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.notEvaluated"
+msgstr "Tidak Dinilai"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.followingPlot"
+msgstr "Menyesuaikan Plotting Editor"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.completed"
+msgstr "Selesai"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.declined"
+msgstr "Keputusan Selesai"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.pending"
+msgstr "Menunggu"
+
+msgid "plugins.generic.priorityDashboard.stage.submission"
+msgstr "Submission"
+
+msgid "plugins.generic.priorityDashboard.stage.initial_screening"
+msgstr "Initial Screening"
+
+msgid "plugins.generic.priorityDashboard.stage.review"
+msgstr "Review"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRound"
+msgstr "Review Round {$round}"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRoundShort"
+msgstr "Review R{$round}"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRevisionCheck"
+msgstr "Review Round {$round} (Pengecekan Revisi)"
+
+msgid "plugins.generic.priorityDashboard.stage.copyediting"
+msgstr "Copyediting"
+
+msgid "plugins.generic.priorityDashboard.stage.production"
+msgstr "Production"
+
+msgid "plugins.generic.priorityDashboard.stage.published"
+msgstr "Terbit"
+
+msgid "plugins.generic.priorityDashboard.unit.workingDays"
+msgstr "hari kerja"
+
+msgid "plugins.generic.priorityDashboard.unit.calendarDays"
+msgstr "hari kalender"
+
+msgid "plugins.generic.priorityDashboard.unit.days"
+msgstr "hari"
+
+msgid "plugins.generic.priorityDashboard.action.addArticle"
+msgstr "Tambah Artikel"
+
+msgid "plugins.generic.priorityDashboard.action.exportExcelCsv"
+msgstr "Ekspor Excel / CSV"
+
+msgid "plugins.generic.priorityDashboard.action.filter"
+msgstr "Filter"
+
+msgid "plugins.generic.priorityDashboard.action.reset"
+msgstr "Reset"
+
+msgid "plugins.generic.priorityDashboard.action.linkAndQr"
+msgstr "Link & QR"
+
+msgid "plugins.generic.priorityDashboard.action.notes"
+msgstr "Catatan"
+
+msgid "plugins.generic.priorityDashboard.action.markTurnitinWait"
+msgstr "Menunggu Revisi Author"
+
+msgid "plugins.generic.priorityDashboard.action.markRevisionReceived"
+msgstr "Revisi Diterima"
+
+msgid "plugins.generic.priorityDashboard.action.backToList"
+msgstr "Kembali ke Daftar"
+
+msgid "plugins.generic.priorityDashboard.action.copyLink"
+msgstr "Salin Link"
+
+msgid "plugins.generic.priorityDashboard.action.copied"
+msgstr "Tersalin!"
+
+msgid "plugins.generic.priorityDashboard.action.downloadQrPng"
+msgstr "Unduh QR (PNG)"
+
+msgid "plugins.generic.priorityDashboard.action.downloadQrSvg"
+msgstr "Unduh QR (SVG)"
+
+msgid "plugins.generic.priorityDashboard.action.sendToCorrespondent"
+msgstr "Kirim ke Email Koresponden"
+
+msgid "plugins.generic.priorityDashboard.action.deactivateLink"
+msgstr "Nonaktifkan Link"
+
+msgid "plugins.generic.priorityDashboard.action.activateLink"
+msgstr "Aktifkan Kembali Link"
+
+msgid "plugins.generic.priorityDashboard.action.regenerateToken"
+msgstr "Terbitkan Ulang Token"
+
+msgid "plugins.generic.priorityDashboard.confirm.regenerateToken"
+msgstr "Terbitkan ulang token? Link khusus dan QR code sebelumnya akan langsung tidak berlaku."
+
+msgid "plugins.generic.priorityDashboard.enroll.heading"
+msgstr "Tambah Artikel Priority"
+
+msgid "plugins.generic.priorityDashboard.enroll.sendEmailImmediately"
+msgstr "Kirim otomatis link pemantauan ke email koresponden saat disimpan"
+
+msgid "plugins.generic.priorityDashboard.enroll.correspondentAutoHint"
+msgstr "Email koresponden diambil otomatis dari OJS."
+
+msgid "plugins.generic.priorityDashboard.enroll.submitButton"
+msgstr "Simpan dan Buat Link"
+
+msgid "plugins.generic.priorityDashboard.field.journal"
+msgstr "Jurnal"
+
+msgid "plugins.generic.priorityDashboard.field.submissionId"
+msgstr "Kode Artikel (ID Submission)"
+
+msgid "plugins.generic.priorityDashboard.field.stage"
+msgstr "Tahapan"
+
+msgid "plugins.generic.priorityDashboard.field.slaStatus"
+msgstr "Status SLA"
+
+msgid "plugins.generic.priorityDashboard.field.internalNote"
+msgstr "Catatan Internal (tidak tampil ke author)"
+
+msgid "plugins.generic.priorityDashboard.field.authorNote"
+msgstr "Catatan ke Author (tampil di halaman author)"
+
+msgid "plugins.generic.priorityDashboard.field.optionalPlaceholder"
+msgstr "Opsional"
+
+msgid "plugins.generic.priorityDashboard.filter.allJournals"
+msgstr "Semua Jurnal Ditugaskan"
+
+msgid "plugins.generic.priorityDashboard.filter.allStages"
+msgstr "Semua Tahapan"
+
+msgid "plugins.generic.priorityDashboard.filter.allStatuses"
+msgstr "Semua Status"
+
+msgid "plugins.generic.priorityDashboard.table.code"
+msgstr "Kode"
+
+msgid "plugins.generic.priorityDashboard.table.journal"
+msgstr "Jurnal"
+
+msgid "plugins.generic.priorityDashboard.table.title"
+msgstr "Judul Artikel"
+
+msgid "plugins.generic.priorityDashboard.table.stage"
+msgstr "Tahapan"
+
+msgid "plugins.generic.priorityDashboard.table.dueDate"
+msgstr "Tenggat"
+
+msgid "plugins.generic.priorityDashboard.table.status"
+msgstr "Status"
+
+msgid "plugins.generic.priorityDashboard.table.actions"
+msgstr "Aksi"
+
+msgid "plugins.generic.priorityDashboard.table.empty"
+msgstr "Belum ada artikel Priority yang sesuai dengan filter."
+
+msgid "plugins.generic.priorityDashboard.link.active"
+msgstr "Link Aktif"
+
+msgid "plugins.generic.priorityDashboard.link.inactive"
+msgstr "Link Nonaktif"
+
+msgid "plugins.generic.priorityDashboard.alert.overdueBanner"
+msgstr "Kode {$submissionId} ({$journalName}) melewati tenggat tahapan sejak {$days} hari kerja. Pengingat dikirim tiap hari kerja."
+
+msgid "plugins.generic.priorityDashboard.alert.approachingBanner"
+msgstr "Kode {$submissionId} ({$journalName}) mendekati tenggat (sisa {$days} hari kerja)."
+
+msgid "plugins.generic.priorityDashboard.alert.turnitinBanner"
+msgstr "Kode {$submissionId} ({$journalName}): {$days} hari kerja sejak author merevisi. Cek ulang Turnitin dan revisinya."
+
+msgid "plugins.generic.priorityDashboard.reminder.turnitinRecheckShort"
+msgstr "Cek ulang Turnitin & revisi author"
+
+msgid "plugins.generic.priorityDashboard.reminder.actionRecorded"
+msgstr "Tindakan dicatat"
+
+msgid "plugins.generic.priorityDashboard.reminder.actionPlaceholder"
+msgstr "Tandai tindakan (contoh: sudah menghubungi reviewer)"
+
+msgid "plugins.generic.priorityDashboard.reminder.saveAction"
+msgstr "Tandai Tindakan"
+
+msgid "plugins.generic.priorityDashboard.result.pageTitle"
+msgstr "Link & QR Code Priority"
+
+msgid "plugins.generic.priorityDashboard.result.heading"
+msgstr "Artikel {$submissionId} Ditetapkan Priority"
+
+msgid "plugins.generic.priorityDashboard.result.expiresOn"
+msgstr "Link aktif sampai {$date}"
+
+msgid "plugins.generic.priorityDashboard.result.qrAlt"
+msgstr "QR code link pemantauan Priority author"
+
+msgid "plugins.generic.priorityDashboard.result.authorTrackingLink"
+msgstr "Link Khusus Author"
+
+msgid "plugins.generic.priorityDashboard.result.correspondentDestination"
+msgstr "Tujuan: email koresponden yang berlaku di OJS"
+
+msgid "plugins.generic.priorityDashboard.result.noCorrespondentEmail"
+msgstr "Belum ada email koresponden utama pada artikel ini di OJS."
+
+msgid "plugins.generic.priorityDashboard.result.manageLinkAndNotes"
+msgstr "Pengelolaan Link & Catatan"
+
+msgid "plugins.generic.priorityDashboard.compliance.pageTitle"
+msgstr "Laporan Kepatuhan Priority"
+
+msgid "plugins.generic.priorityDashboard.compliance.heading"
+msgstr "Laporan Kepatuhan SLA Priority"
+
+msgid "plugins.generic.priorityDashboard.compliance.subheading"
+msgstr "Menilai durasi bersih tiap tahapan (tanpa jeda menunggu author) dibanding target SLA Priority."
+
+msgid "plugins.generic.priorityDashboard.compliance.periodFrom"
+msgstr "Tanggal Penetapan Dari"
+
+msgid "plugins.generic.priorityDashboard.compliance.periodTo"
+msgstr "Sampai Tanggal"
+
+msgid "plugins.generic.priorityDashboard.compliance.compliantCard"
+msgstr "Sesuai Prosedur"
+
+msgid "plugins.generic.priorityDashboard.compliance.delayedCard"
+msgstr "Ada Tahapan Terlambat"
+
+msgid "plugins.generic.priorityDashboard.compliance.avgPauseCard"
+msgstr "Rata-rata Jeda Author"
+
+msgid "plugins.generic.priorityDashboard.compliance.journalRecapHeading"
+msgstr "Rekap Kepatuhan Lintas Jurnal"
+
+msgid "plugins.generic.priorityDashboard.compliance.stageBreakdownHeading"
+msgstr "Rincian Tahapan"
+
+msgid "plugins.generic.priorityDashboard.compliance.colArticles"
+msgstr "Artikel"
+
+msgid "plugins.generic.priorityDashboard.compliance.colRate"
+msgstr "Tingkat"
+
+msgid "plugins.generic.priorityDashboard.compliance.colTarget"
+msgstr "Target"
+
+msgid "plugins.generic.priorityDashboard.compliance.colNetRealization"
+msgstr "Realisasi Bersih"
+
+msgid "plugins.generic.priorityDashboard.compliance.colAuthorPause"
+msgstr "Jeda Author"
+
+msgid "plugins.generic.priorityDashboard.compliance.netDurationFootnote"
+msgstr "Durasi bersih tidak menghitung jeda menunggu revisi author. Tahapan berstatus Tidak dinilai dikecualikan."
+
+msgid "plugins.generic.priorityDashboard.admin.pageTitle"
+msgstr "Konfigurasi SLA, Hari Libur & Hak Akses"
+
+msgid "plugins.generic.priorityDashboard.admin.subheading"
+msgstr "Atur parameter target SLA per jurnal, daftar hari libur nasional/cuti bersama, dan penugasan akses pengguna."
+
+msgid "plugins.generic.priorityDashboard.admin.slaHeading"
+msgstr "Parameter SLA per Jurnal"
+
+msgid "plugins.generic.priorityDashboard.admin.holidaysHeading"
+msgstr "Daftar Hari Libur Nasional & Cuti Bersama"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayDate"
+msgstr "Tanggal"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayDescription"
+msgstr "Keterangan"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayPlaceholder"
+msgstr "Libur nasional atau cuti bersama"
+
+msgid "plugins.generic.priorityDashboard.admin.addHoliday"
+msgstr "Tambah Hari Libur"
+
+msgid "plugins.generic.priorityDashboard.admin.noHolidays"
+msgstr "Belum ada tanggal libur yang dikonfigurasi."
+
+msgid "plugins.generic.priorityDashboard.admin.accessHeading"
+msgstr "Pengaturan Hak Akses Pengguna Dashboard Priority"
+
+msgid "plugins.generic.priorityDashboard.admin.accessDesc"
+msgstr "Hanya Admin OJS dan user yang di-assign di bawah ini yang dapat membuka Dashboard Priority dan menerima pengingat pada jurnal terkait."
+
+msgid "plugins.generic.priorityDashboard.admin.selectUser"
+msgstr "Pengguna OJS"
+
+msgid "plugins.generic.priorityDashboard.admin.selectJournals"
+msgstr "Pilih Jurnal"
+
+msgid "plugins.generic.priorityDashboard.admin.grantButton"
+msgstr "Berikan Akses"
+
+msgid "plugins.generic.priorityDashboard.admin.revokeButton"
+msgstr "Cabut Akses"
+
+msgid "plugins.generic.priorityDashboard.admin.colUser"
+msgstr "Pengguna"
+
+msgid "plugins.generic.priorityDashboard.admin.colAssignedBy"
+msgstr "Ditugaskan Oleh"
+
+msgid "plugins.generic.priorityDashboard.admin.colAssignedAt"
+msgstr "Waktu Penugasan"
+
+msgid "plugins.generic.priorityDashboard.admin.noAssignments"
+msgstr "Belum ada pengguna yang di-assign."
+
+msgid "plugins.generic.priorityDashboard.admin.auditHeading"
+msgstr "Riwayat Perubahan Hak Akses & Keamanan"
+
+msgid "plugins.generic.priorityDashboard.admin.colTimestamp"
+msgstr "Waktu"
+
+msgid "plugins.generic.priorityDashboard.admin.colAction"
+msgstr "Aksi"
+
+msgid "plugins.generic.priorityDashboard.admin.colActor"
+msgstr "Pelaku"
+
+msgid "plugins.generic.priorityDashboard.audit.grant"
+msgstr "Penambahan Akses"
+
+msgid "plugins.generic.priorityDashboard.audit.revoke"
+msgstr "Pencabutan Akses"
+
+msgid "plugins.generic.priorityDashboard.audit.denied_403"
+msgstr "Akses Ditolak (HTTP 403)"
+
+msgid "plugins.generic.priorityDashboard.settings.initialMinDays"
+msgstr "Hari Minimum Initial Screening"
+
+msgid "plugins.generic.priorityDashboard.settings.initialTargetDays"
+msgstr "Target SLA Initial Screening"
+
+msgid "plugins.generic.priorityDashboard.settings.initialDayType"
+msgstr "Jenis Hari Initial Screening"
+
+msgid "plugins.generic.priorityDashboard.settings.reviewRound1Days"
+msgstr "Target SLA Review Round 1 (Hari Kerja)"
+
+msgid "plugins.generic.priorityDashboard.settings.reviewRoundNextDays"
+msgstr "Target Pengecekan Round 2/3 dst (Hari Kerja)"
+
+msgid "plugins.generic.priorityDashboard.settings.approachingThresholdDays"
+msgstr "Ambang Pengingat Mendekati Tenggat (Hari Kerja)"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContact"
+msgstr "Kontak JM / Customer Service (Email atau URL)"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContactDesc"
+msgstr "Opsional: alamat email atau link WhatsApp untuk tombol kontak pada halaman Author."
+
+msgid "plugins.generic.priorityDashboard.notice.enrolledSuccess"
+msgstr "Artikel berhasil ditetapkan sebagai Priority."
+
+msgid "plugins.generic.priorityDashboard.notice.enrolledAndEmailed"
+msgstr "Artikel ditetapkan Priority dan link berhasil dikirim ke email koresponden."
+
+msgid "plugins.generic.priorityDashboard.notice.invalidSubmission"
+msgstr "Pilih jurnal yang valid dan masukkan kode artikel yang benar."
+
+msgid "plugins.generic.priorityDashboard.notice.submissionNotFoundInJournal"
+msgstr "Kode artikel tidak ditemukan sebagai submission lengkap pada jurnal terpilih."
+
+msgid "plugins.generic.priorityDashboard.notice.alreadyEnrolled"
+msgstr "Artikel ini sudah terdaftar pada jalur Priority."
+
+msgid "plugins.generic.priorityDashboard.notice.emailSentSuccess"
+msgstr "Link pemantauan berhasil dikirim ke email koresponden."
+
+msgid "plugins.generic.priorityDashboard.notice.emailSendFailed"
+msgstr "Gagal mengirim email. Periksa konfigurasi email OJS dan email koresponden artikel."
+
+msgid "plugins.generic.priorityDashboard.notice.notesSaved"
+msgstr "Catatan berhasil disimpan."
+
+msgid "plugins.generic.priorityDashboard.notice.linkUpdated"
+msgstr "Status link pemantauan berhasil diperbarui."
+
+msgid "plugins.generic.priorityDashboard.notice.turnitinUpdated"
+msgstr "Status penandaan revisi Turnitin berhasil diperbarui."
+
+msgid "plugins.generic.priorityDashboard.notice.reminderActionSaved"
+msgstr "Catatan tindakan atas pengingat berhasil disimpan."
+
+msgid "plugins.generic.priorityDashboard.notice.slaSaved"
+msgstr "Parameter SLA jurnal berhasil disimpan."
+
+msgid "plugins.generic.priorityDashboard.notice.holidaySaved"
+msgstr "Tanggal libur berhasil disimpan."
+
+msgid "plugins.generic.priorityDashboard.notice.holidayDeleted"
+msgstr "Tanggal libur berhasil dihapus."
+
+msgid "plugins.generic.priorityDashboard.notice.accessGranted"
+msgstr "Hak akses pengguna berhasil ditambahkan."
+
+msgid "plugins.generic.priorityDashboard.notice.accessRevoked"
+msgstr "Hak akses pengguna berhasil dicabut."
+
+msgid "plugins.generic.priorityDashboard.error.accessDeniedTitle"
+msgstr "Akses Ditolak"
+
+msgid "plugins.generic.priorityDashboard.error.accessDenied"
+msgstr "Anda tidak memiliki izin untuk membuka Dashboard Priority."
+
+msgid "plugins.generic.priorityDashboard.authorGate.pageTitle"
+msgstr "Verifikasi Akses Artikel Priority"
+
+msgid "plugins.generic.priorityDashboard.authorGate.heading"
+msgstr "Pantau Artikel Priority Anda"
+
+msgid "plugins.generic.priorityDashboard.authorGate.instructions"
+msgstr "Masukkan email koresponden yang terdaftar dan berlaku pada naskah ini untuk membuka halaman pemantauan."
+
+msgid "plugins.generic.priorityDashboard.authorGate.emailLabel"
+msgstr "Email Koresponden Terdaftar"
+
+msgid "plugins.generic.priorityDashboard.authorGate.emailPlaceholder"
+msgstr "nama@email.com"
+
+msgid "plugins.generic.priorityDashboard.authorGate.submitButton"
+msgstr "Buka Halaman"
+
+msgid "plugins.generic.priorityDashboard.authorGate.errorInvalidEmail"
+msgstr "Email yang dimasukkan tidak sesuai dengan email koresponden yang berlaku pada artikel ini."
+
+msgid "plugins.generic.priorityDashboard.authorGate.errorRateLimited"
+msgstr "Terlalu banyak percobaan gagal. Silakan tunggu 15 menit sebelum mencoba kembali."
+
+msgid "plugins.generic.priorityDashboard.authorGate.contactHelp"
+msgstr "Email tidak cocok? Hubungi JM jurnal."
+
+msgid "plugins.generic.priorityDashboard.authorGate.contactHelpPlain"
+msgstr "Email tidak cocok? Hubungi JM jurnal."
+
+msgid "plugins.generic.priorityDashboard.author.pageTitle"
+msgstr "Pemantauan Artikel Priority"
+
+msgid "plugins.generic.priorityDashboard.author.articleCode"
+msgstr "Kode Artikel"
+
+msgid "plugins.generic.priorityDashboard.author.codeShort"
+msgstr "Kode"
+
+msgid "plugins.generic.priorityDashboard.author.submittedOn"
+msgstr "Submit"
+
+msgid "plugins.generic.priorityDashboard.author.youAreHere"
+msgstr "Anda sedang di tahap ini"
+
+msgid "plugins.generic.priorityDashboard.author.hereMarker"
+msgstr "Anda di sini"
+
+msgid "plugins.generic.priorityDashboard.author.waitingYourRevision"
+msgstr "Menunggu Revisi Anda"
+
+msgid "plugins.generic.priorityDashboard.author.waitingYourRevisionSince"
+msgstr "Sejak {$since}. Jam SLA dijeda sampai revisi Anda diunggah."
+
+msgid "plugins.generic.priorityDashboard.author.reviewsProgress"
+msgstr "Menunggu reviewer: {$completed} dari {$assigned} review sudah masuk"
+
+msgid "plugins.generic.priorityDashboard.author.reviewsCountShort"
+msgstr "{$completed}/{$assigned} review masuk"
+
+msgid "plugins.generic.priorityDashboard.author.editorialInProgress"
+msgstr "Proses evaluasi editorial sedang berjalan."
+
+msgid "plugins.generic.priorityDashboard.author.issueAssigned"
+msgstr "Diplot ke Issue: {$issue}"
+
+msgid "plugins.generic.priorityDashboard.author.dayOfTarget"
+msgstr "Hari ke-{$current} dari {$target} hari kerja"
+
+msgid "plugins.generic.priorityDashboard.author.dayNumber"
+msgstr "Hari ke-{$current}"
+
+msgid "plugins.generic.priorityDashboard.author.inProgress"
+msgstr "Berjalan"
+
+msgid "plugins.generic.priorityDashboard.author.stepperLabel"
+msgstr "Tahapan alur naskah"
+
+msgid "plugins.generic.priorityDashboard.author.colStarted"
+msgstr "Mulai"
+
+msgid "plugins.generic.priorityDashboard.author.colRealization"
+msgstr "Realisasi"
+
+msgid "plugins.generic.priorityDashboard.author.roundHistoryHeading"
+msgstr "Riwayat Round Review"
+
+msgid "plugins.generic.priorityDashboard.author.journalNoteHeading"
+msgstr "Catatan dari Jurnal"
+
+msgid "plugins.generic.priorityDashboard.author.activityLogHeading"
+msgstr "Log Aktivitas"
+
+msgid "plugins.generic.priorityDashboard.author.contactButton"
+msgstr "Hubungi JM / Customer Service"
+
+msgid "plugins.generic.priorityDashboard.expired.pageTitle"
+msgstr "Link Priority Tidak Aktif"
+
+msgid "plugins.generic.priorityDashboard.expired.heading"
+msgstr "Link Pemantauan Nonaktif"
+
+msgid "plugins.generic.priorityDashboard.expired.messageThreeMonths"
+msgstr "Link pemantauan Priority ini telah berakhir otomatis (3 bulan setelah artikel terbit atau keputusan akhir)."
+
+msgid "plugins.generic.priorityDashboard.expired.messageDeactivated"
+msgstr "Link pemantauan Priority ini telah dinonaktifkan oleh pengelola jurnal."
+
+msgid "plugins.generic.priorityDashboard.expired.messageInvalid"
+msgstr "Link pemantauan Priority tidak valid atau sudah tidak aktif."
+
+msgid "plugins.generic.priorityDashboard.log.manuscriptSubmitted"
+msgstr "Naskah selesai dikirim oleh author"
+
+msgid "plugins.generic.priorityDashboard.log.priorityEnrolled"
+msgstr "Artikel ditetapkan masuk layanan jalur Priority"
+
+msgid "plugins.generic.priorityDashboard.log.turnitinRevisionRequested"
+msgstr "Initial screening memerlukan perbaikan Turnitin; menunggu revisi author"
+
+msgid "plugins.generic.priorityDashboard.log.turnitinRevisionReceived"
+msgstr "Revisi author diterima untuk pengecekan ulang Turnitin & initial screening"
+
+msgid "plugins.generic.priorityDashboard.log.sentToReview"
+msgstr "Initial screening selesai; naskah dikirim ke tahap review"
+
+msgid "plugins.generic.priorityDashboard.log.reviewStarted"
+msgstr "Reviewer ditugaskan, review round {$round} dimulai"
+
+msgid "plugins.generic.priorityDashboard.log.reviewReceived"
+msgstr "Review ke-{$index} diterima (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.revisionsRequested"
+msgstr "Keputusan editor: revisi diperlukan dari author (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.authorRevisionUploaded"
+msgstr "Naskah revisi diunggah oleh author (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.newReviewRoundOpened"
+msgstr "Review round {$round} dimulai"
+
+msgid "plugins.generic.priorityDashboard.log.acceptedForCopyediting"
+msgstr "Naskah diterima (Accepted) dan masuk tahap Copyediting"
+
+msgid "plugins.generic.priorityDashboard.log.sentToProduction"
+msgstr "Copyediting selesai; naskah dikirim ke tahap Production"
+
+msgid "plugins.generic.priorityDashboard.log.issueAssigned"
+msgstr "Naskah diplot editor ke {$issue}"
+
+msgid "plugins.generic.priorityDashboard.log.articlePublished"
+msgstr "Artikel terbit"
+
+msgid "plugins.generic.priorityDashboard.log.articleDeclined"
+msgstr "Keputusan akhir tercatat: naskah ditolak"
+
+msgid "plugins.generic.priorityDashboard.log.manualStageTransition"
+msgstr "Perubahan manual tahap workflow ke {$stage}"
+
+msgid "plugins.generic.priorityDashboard.email.authorLink.subject"
+msgstr "Pantau artikel Priority Anda (kode {$submissionId})"
+
+msgid "plugins.generic.priorityDashboard.email.authorLink.body"
+msgstr ""
+"Yth. {$correspondentName},\n\n"
+"Artikel Anda \"{$articleTitle}\" di {$journalName} telah masuk jalur Priority.\n"
+"Pantau progresnya di link berikut:\n"
+"{$trackingUrl}\n\n"
+"Saat membuka, masukkan email koresponden yang terdaftar pada artikel ini. "
+"Link aktif sampai 3 bulan setelah artikel terbit atau ditolak.\n\n"
+"Salam,\n"
+"Tim {$journalName}"
+
+msgid "plugins.generic.priorityDashboard.email.enrolledNotify.subject"
+msgstr "Artikel Priority Baru Ditetapkan: Kode {$submissionId} ({$journalName})"
+
+msgid "plugins.generic.priorityDashboard.email.enrolledNotify.body"
+msgstr ""
+"Yth. {$recipientName},\n\n"
+"Artikel kode {$submissionId} (\"{$articleTitle}\") pada jurnal {$journalName} telah ditetapkan sebagai Priority.\n"
+"Buka Dashboard Priority: {$dashboardUrl}\n"
+
+msgid "plugins.generic.priorityDashboard.email.dailyDigest.subject"
+msgstr "Ringkasan Priority {$date}: {$overdueCount} overdue, {$approachingCount} mendekati tenggat"
+
+msgid "plugins.generic.priorityDashboard.email.dailyDigest.body"
+msgstr ""
+"Yth. {$recipientName},\n\n"
+"Ringkasan Harian SLA Priority ({$date}): {$overdueCount} overdue, {$approachingCount} mendekati tenggat.\n\n"
+"{$itemsList}\n\n"
+"Buka Dashboard Priority: {$dashboardUrl}\n"
+
+msgid "plugins.generic.priorityDashboard.csv.submissionId"
+msgstr "Kode Artikel"
+
+msgid "plugins.generic.priorityDashboard.csv.journal"
+msgstr "Jurnal"
+
+msgid "plugins.generic.priorityDashboard.csv.articleTitle"
+msgstr "Judul Artikel"
+
+msgid "plugins.generic.priorityDashboard.csv.currentStage"
+msgstr "Tahapan Saat Ini"
+
+msgid "plugins.generic.priorityDashboard.csv.stage"
+msgstr "Tahapan"
+
+msgid "plugins.generic.priorityDashboard.csv.dueDate"
+msgstr "Tenggat"
+
+msgid "plugins.generic.priorityDashboard.csv.slaStatus"
+msgstr "Status SLA"
+
+msgid "plugins.generic.priorityDashboard.csv.enrolledAt"
+msgstr "Tanggal Penetapan"
+
+msgid "plugins.generic.priorityDashboard.csv.linkStatus"
+msgstr "Status Link"
+
+msgid "plugins.generic.priorityDashboard.csv.totalArticles"
+msgstr "Jumlah Artikel Priority"
+
+msgid "plugins.generic.priorityDashboard.csv.compliantArticles"
+msgstr "Sesuai Prosedur"
+
+msgid "plugins.generic.priorityDashboard.csv.delayedArticles"
+msgstr "Terlambat"
+
+msgid "plugins.generic.priorityDashboard.csv.complianceRate"
+msgstr "Tingkat Kepatuhan"
+
+msgid "plugins.generic.priorityDashboard.csv.targetDays"
+msgstr "Target SLA (Hari Kerja)"
+
+msgid "plugins.generic.priorityDashboard.csv.netRealizationDays"
+msgstr "Realisasi Bersih (Hari Kerja)"
+
+msgid "plugins.generic.priorityDashboard.csv.authorPauseDays"
+msgstr "Jeda Menunggu Author (Hari)"
+
+msgid "plugins.generic.priorityDashboard.task.name"
+msgstr "Tugas Terjadwal Harian SLA & Pengingat Dashboard Priority"
+
+msgid "plugins.generic.priorityDashboard.task.noEnabledJournals"
+msgstr "Tidak ada jurnal yang mengaktifkan plugin Dashboard Priority saat ini."
+
+msgid "plugins.generic.priorityDashboard.task.completedSummary"
+msgstr "Terkirim {$digestsSent} ringkasan harian, tercatat {$remindersLogged} pengingat, dan dihapus {$purgedRows} log percobaan akses kedaluwarsa."

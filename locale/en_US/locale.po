@@ -1,0 +1,771 @@
+# Copyright (c) 2026 Indaka Barody
+# Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: priorityDashboard 1.0.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07T08:45:00+07:00\n"
+"PO-Revision-Date: 2026-12-07T08:45:00+07:00\n"
+"Last-Translator: Indaka Barody\n"
+"Language-Team: English\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.priorityDashboard.displayName"
+msgstr "Priority Dashboard"
+
+msgid "plugins.generic.priorityDashboard.description"
+msgstr "Provides SLA-monitored Priority track management, automated editorial activity logging, repeating Journal Manager reminders, SLA compliance reports, and token/QR-based public monitoring for Priority authors."
+
+msgid "plugins.generic.priorityDashboard.nav.menuTitle"
+msgstr "Priority Dashboard"
+
+msgid "plugins.generic.priorityDashboard.nav.complianceReport"
+msgstr "Compliance Report"
+
+msgid "plugins.generic.priorityDashboard.nav.administration"
+msgstr "SLA & Access Settings"
+
+msgid "plugins.generic.priorityDashboard.badge.priority"
+msgstr "Priority"
+
+msgid "plugins.generic.priorityDashboard.header.activeReminders"
+msgstr "{$count} active Priority reminder(s)"
+
+msgid "plugins.generic.priorityDashboard.dashboard.heading"
+msgstr "Priority Manager"
+
+msgid "plugins.generic.priorityDashboard.dashboard.subheading"
+msgstr "Monitor SLA compliance, manage Priority manuscripts, and distribute author tracking links."
+
+msgid "plugins.generic.priorityDashboard.kpi.active"
+msgstr "Active"
+
+msgid "plugins.generic.priorityDashboard.status.onTrack"
+msgstr "On Track"
+
+msgid "plugins.generic.priorityDashboard.status.approaching"
+msgstr "Approaching Deadline"
+
+msgid "plugins.generic.priorityDashboard.status.overdue"
+msgstr "Overdue"
+
+msgid "plugins.generic.priorityDashboard.status.overdueWithDays"
+msgstr "Overdue +{$days}"
+
+msgid "plugins.generic.priorityDashboard.status.delayedReport"
+msgstr "Delayed"
+
+msgid "plugins.generic.priorityDashboard.status.waitingAuthor"
+msgstr "Waiting for Author"
+
+msgid "plugins.generic.priorityDashboard.status.waitingParty"
+msgstr "Waiting for Other Party"
+
+msgid "plugins.generic.priorityDashboard.status.notEvaluated"
+msgstr "Not Evaluated"
+
+msgid "plugins.generic.priorityDashboard.status.followingPlot"
+msgstr "Follows Editor Issue Plotting"
+
+msgid "plugins.generic.priorityDashboard.status.completed"
+msgstr "Completed"
+
+msgid "plugins.generic.priorityDashboard.status.declined"
+msgstr "Declined"
+
+msgid "plugins.generic.priorityDashboard.status.pending"
+msgstr "Pending"
+
+msgid "plugins.generic.priorityDashboard.status.pausedShort"
+msgstr "Paused"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.onTrack"
+msgstr "On Track"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.needsAttention"
+msgstr "Needs Attention"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.pastTarget"
+msgstr "Past Target"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.waitingParty"
+msgstr "Waiting for Other Party"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.notEvaluated"
+msgstr "Not Evaluated"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.followingPlot"
+msgstr "Follows Editor Issue Plotting"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.completed"
+msgstr "Completed"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.declined"
+msgstr "Decision Completed"
+
+msgid "plugins.generic.priorityDashboard.authorStatus.pending"
+msgstr "Pending"
+
+msgid "plugins.generic.priorityDashboard.stage.submission"
+msgstr "Submission"
+
+msgid "plugins.generic.priorityDashboard.stage.initial_screening"
+msgstr "Initial Screening"
+
+msgid "plugins.generic.priorityDashboard.stage.review"
+msgstr "Review"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRound"
+msgstr "Review Round {$round}"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRoundShort"
+msgstr "Review R{$round}"
+
+msgid "plugins.generic.priorityDashboard.stage.reviewRevisionCheck"
+msgstr "Review Round {$round} (Revision Check)"
+
+msgid "plugins.generic.priorityDashboard.stage.copyediting"
+msgstr "Copyediting"
+
+msgid "plugins.generic.priorityDashboard.stage.production"
+msgstr "Production"
+
+msgid "plugins.generic.priorityDashboard.stage.published"
+msgstr "Published"
+
+msgid "plugins.generic.priorityDashboard.unit.workingDays"
+msgstr "working days"
+
+msgid "plugins.generic.priorityDashboard.unit.calendarDays"
+msgstr "calendar days"
+
+msgid "plugins.generic.priorityDashboard.unit.days"
+msgstr "days"
+
+msgid "plugins.generic.priorityDashboard.action.addArticle"
+msgstr "Add Article"
+
+msgid "plugins.generic.priorityDashboard.action.exportExcelCsv"
+msgstr "Export Excel / CSV"
+
+msgid "plugins.generic.priorityDashboard.action.filter"
+msgstr "Filter"
+
+msgid "plugins.generic.priorityDashboard.action.reset"
+msgstr "Reset"
+
+msgid "plugins.generic.priorityDashboard.action.linkAndQr"
+msgstr "Link & QR"
+
+msgid "plugins.generic.priorityDashboard.action.notes"
+msgstr "Notes"
+
+msgid "plugins.generic.priorityDashboard.action.markTurnitinWait"
+msgstr "Wait Turnitin Revision"
+
+msgid "plugins.generic.priorityDashboard.action.markRevisionReceived"
+msgstr "Revision Received"
+
+msgid "plugins.generic.priorityDashboard.action.backToList"
+msgstr "Back to Priority List"
+
+msgid "plugins.generic.priorityDashboard.action.copyLink"
+msgstr "Copy Link"
+
+msgid "plugins.generic.priorityDashboard.action.copied"
+msgstr "Copied!"
+
+msgid "plugins.generic.priorityDashboard.action.downloadQrPng"
+msgstr "Download QR (PNG)"
+
+msgid "plugins.generic.priorityDashboard.action.downloadQrSvg"
+msgstr "Download QR (SVG)"
+
+msgid "plugins.generic.priorityDashboard.action.sendToCorrespondent"
+msgstr "Send to Correspondent Email"
+
+msgid "plugins.generic.priorityDashboard.action.deactivateLink"
+msgstr "Deactivate Link"
+
+msgid "plugins.generic.priorityDashboard.action.activateLink"
+msgstr "Reactivate Link"
+
+msgid "plugins.generic.priorityDashboard.action.regenerateToken"
+msgstr "Regenerate Token"
+
+msgid "plugins.generic.priorityDashboard.confirm.regenerateToken"
+msgstr "Regenerate token? The previous tracking link and QR code will immediately become invalid."
+
+msgid "plugins.generic.priorityDashboard.enroll.heading"
+msgstr "Add Priority Article"
+
+msgid "plugins.generic.priorityDashboard.enroll.sendEmailImmediately"
+msgstr "Automatically send the tracking link to the correspondent email upon saving"
+
+msgid "plugins.generic.priorityDashboard.enroll.correspondentAutoHint"
+msgstr "The correspondent email is retrieved automatically from the active OJS publication."
+
+msgid "plugins.generic.priorityDashboard.enroll.submitButton"
+msgstr "Save and Create Link"
+
+msgid "plugins.generic.priorityDashboard.field.journal"
+msgstr "Journal"
+
+msgid "plugins.generic.priorityDashboard.field.submissionId"
+msgstr "Article Code (Submission ID)"
+
+msgid "plugins.generic.priorityDashboard.field.stage"
+msgstr "Stage"
+
+msgid "plugins.generic.priorityDashboard.field.slaStatus"
+msgstr "SLA Status"
+
+msgid "plugins.generic.priorityDashboard.field.internalNote"
+msgstr "Internal Note (hidden from author)"
+
+msgid "plugins.generic.priorityDashboard.field.authorNote"
+msgstr "Note to Author (visible on author page)"
+
+msgid "plugins.generic.priorityDashboard.field.optionalPlaceholder"
+msgstr "Optional"
+
+msgid "plugins.generic.priorityDashboard.filter.allJournals"
+msgstr "All Assigned Journals"
+
+msgid "plugins.generic.priorityDashboard.filter.allStages"
+msgstr "All Stages"
+
+msgid "plugins.generic.priorityDashboard.filter.allStatuses"
+msgstr "All Statuses"
+
+msgid "plugins.generic.priorityDashboard.table.code"
+msgstr "Code"
+
+msgid "plugins.generic.priorityDashboard.table.journal"
+msgstr "Journal"
+
+msgid "plugins.generic.priorityDashboard.table.title"
+msgstr "Article Title"
+
+msgid "plugins.generic.priorityDashboard.table.stage"
+msgstr "Stage"
+
+msgid "plugins.generic.priorityDashboard.table.dueDate"
+msgstr "Due Date"
+
+msgid "plugins.generic.priorityDashboard.table.status"
+msgstr "Status"
+
+msgid "plugins.generic.priorityDashboard.table.actions"
+msgstr "Actions"
+
+msgid "plugins.generic.priorityDashboard.table.empty"
+msgstr "No Priority articles match the current criteria."
+
+msgid "plugins.generic.priorityDashboard.link.active"
+msgstr "Active Link"
+
+msgid "plugins.generic.priorityDashboard.link.inactive"
+msgstr "Inactive Link"
+
+msgid "plugins.generic.priorityDashboard.alert.overdueBanner"
+msgstr "Code {$submissionId} ({$journalName}) has exceeded its stage deadline by {$days} working day(s). Daily reminders are active."
+
+msgid "plugins.generic.priorityDashboard.alert.approachingBanner"
+msgstr "Code {$submissionId} ({$journalName}) is approaching its deadline ({$days} working day(s) remaining)."
+
+msgid "plugins.generic.priorityDashboard.alert.turnitinBanner"
+msgstr "Code {$submissionId} ({$journalName}): {$days} working day(s) since author revision. Please re-check Turnitin and the revised manuscript."
+
+msgid "plugins.generic.priorityDashboard.reminder.turnitinRecheckShort"
+msgstr "Re-check Turnitin & author revision"
+
+msgid "plugins.generic.priorityDashboard.reminder.actionRecorded"
+msgstr "Action logged"
+
+msgid "plugins.generic.priorityDashboard.reminder.actionPlaceholder"
+msgstr "Log action (e.g., reminded reviewer 3)"
+
+msgid "plugins.generic.priorityDashboard.reminder.saveAction"
+msgstr "Mark Action"
+
+msgid "plugins.generic.priorityDashboard.result.pageTitle"
+msgstr "Priority Link & QR Code"
+
+msgid "plugins.generic.priorityDashboard.result.heading"
+msgstr "Article {$submissionId} Enrolled as Priority"
+
+msgid "plugins.generic.priorityDashboard.result.expiresOn"
+msgstr "Link active until {$date}"
+
+msgid "plugins.generic.priorityDashboard.result.qrAlt"
+msgstr "QR code for author Priority tracking link"
+
+msgid "plugins.generic.priorityDashboard.result.authorTrackingLink"
+msgstr "Dedicated Author Tracking Link"
+
+msgid "plugins.generic.priorityDashboard.result.correspondentDestination"
+msgstr "Recipient (active OJS correspondent email)"
+
+msgid "plugins.generic.priorityDashboard.result.noCorrespondentEmail"
+msgstr "No primary contact email is currently set on this OJS submission."
+
+msgid "plugins.generic.priorityDashboard.result.manageLinkAndNotes"
+msgstr "Link Lifecycle & Editorial Notes"
+
+msgid "plugins.generic.priorityDashboard.compliance.pageTitle"
+msgstr "Priority SLA Compliance Report"
+
+msgid "plugins.generic.priorityDashboard.compliance.heading"
+msgstr "Priority SLA Compliance Report"
+
+msgid "plugins.generic.priorityDashboard.compliance.subheading"
+msgstr "Evaluates net stage duration (excluding author revision pauses) against Priority SLA targets."
+
+msgid "plugins.generic.priorityDashboard.compliance.periodFrom"
+msgstr "Enrolled From"
+
+msgid "plugins.generic.priorityDashboard.compliance.periodTo"
+msgstr "Enrolled Until"
+
+msgid "plugins.generic.priorityDashboard.compliance.compliantCard"
+msgstr "Compliant with SLA"
+
+msgid "plugins.generic.priorityDashboard.compliance.delayedCard"
+msgstr "Has Delayed Stage"
+
+msgid "plugins.generic.priorityDashboard.compliance.avgPauseCard"
+msgstr "Average Author Revision Pause"
+
+msgid "plugins.generic.priorityDashboard.compliance.journalRecapHeading"
+msgstr "Cross-Journal Compliance Summary"
+
+msgid "plugins.generic.priorityDashboard.compliance.stageBreakdownHeading"
+msgstr "Stage-by-Stage Breakdown"
+
+msgid "plugins.generic.priorityDashboard.compliance.colArticles"
+msgstr "Articles"
+
+msgid "plugins.generic.priorityDashboard.compliance.colRate"
+msgstr "Compliance Rate"
+
+msgid "plugins.generic.priorityDashboard.compliance.colTarget"
+msgstr "Target"
+
+msgid "plugins.generic.priorityDashboard.compliance.colNetRealization"
+msgstr "Net Realization"
+
+msgid "plugins.generic.priorityDashboard.compliance.colAuthorPause"
+msgstr "Author Pause"
+
+msgid "plugins.generic.priorityDashboard.compliance.netDurationFootnote"
+msgstr "Net realization excludes pause intervals while waiting for author revisions. Stages prior to Priority enrollment are excluded."
+
+msgid "plugins.generic.priorityDashboard.admin.pageTitle"
+msgstr "Priority SLA, Holidays & Access Control"
+
+msgid "plugins.generic.priorityDashboard.admin.subheading"
+msgstr "Configure per-journal SLA targets, national holidays, and user access permissions."
+
+msgid "plugins.generic.priorityDashboard.admin.slaHeading"
+msgstr "Per-Journal SLA Parameters"
+
+msgid "plugins.generic.priorityDashboard.admin.holidaysHeading"
+msgstr "National Holidays & Collective Leave"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayDate"
+msgstr "Date"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayDescription"
+msgstr "Description"
+
+msgid "plugins.generic.priorityDashboard.admin.holidayPlaceholder"
+msgstr "National holiday or collective leave"
+
+msgid "plugins.generic.priorityDashboard.admin.addHoliday"
+msgstr "Add Holiday"
+
+msgid "plugins.generic.priorityDashboard.admin.noHolidays"
+msgstr "No holidays configured yet."
+
+msgid "plugins.generic.priorityDashboard.admin.accessHeading"
+msgstr "Assigned Priority Dashboard Users"
+
+msgid "plugins.generic.priorityDashboard.admin.accessDesc"
+msgstr "Only OJS Site Administrators and users explicitly assigned below may open the Priority Dashboard or receive reminders for the selected journal(s)."
+
+msgid "plugins.generic.priorityDashboard.admin.selectUser"
+msgstr "OJS User"
+
+msgid "plugins.generic.priorityDashboard.admin.selectJournals"
+msgstr "Assign to Journal(s)"
+
+msgid "plugins.generic.priorityDashboard.admin.grantButton"
+msgstr "Grant Access"
+
+msgid "plugins.generic.priorityDashboard.admin.revokeButton"
+msgstr "Revoke"
+
+msgid "plugins.generic.priorityDashboard.admin.colUser"
+msgstr "User"
+
+msgid "plugins.generic.priorityDashboard.admin.colAssignedBy"
+msgstr "Assigned By"
+
+msgid "plugins.generic.priorityDashboard.admin.colAssignedAt"
+msgstr "Assigned At"
+
+msgid "plugins.generic.priorityDashboard.admin.noAssignments"
+msgstr "No users have been assigned yet."
+
+msgid "plugins.generic.priorityDashboard.admin.auditHeading"
+msgstr "Access Control & Security Audit Log"
+
+msgid "plugins.generic.priorityDashboard.admin.colTimestamp"
+msgstr "Timestamp"
+
+msgid "plugins.generic.priorityDashboard.admin.colAction"
+msgstr "Action"
+
+msgid "plugins.generic.priorityDashboard.admin.colActor"
+msgstr "Actor"
+
+msgid "plugins.generic.priorityDashboard.audit.grant"
+msgstr "Access Granted"
+
+msgid "plugins.generic.priorityDashboard.audit.revoke"
+msgstr "Access Revoked"
+
+msgid "plugins.generic.priorityDashboard.audit.denied_403"
+msgstr "Blocked Unauthorized Access (HTTP 403)"
+
+msgid "plugins.generic.priorityDashboard.settings.initialMinDays"
+msgstr "Initial Screening Minimum Days"
+
+msgid "plugins.generic.priorityDashboard.settings.initialTargetDays"
+msgstr "Initial Screening Target SLA Days"
+
+msgid "plugins.generic.priorityDashboard.settings.initialDayType"
+msgstr "Initial Screening Day Type"
+
+msgid "plugins.generic.priorityDashboard.settings.reviewRound1Days"
+msgstr "Review Round 1 Target (Working Days)"
+
+msgid "plugins.generic.priorityDashboard.settings.reviewRoundNextDays"
+msgstr "Review Round 2+ / Revision Check Target (Working Days)"
+
+msgid "plugins.generic.priorityDashboard.settings.approachingThresholdDays"
+msgstr "Approaching Deadline Reminder Threshold (Working Days)"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContact"
+msgstr "Journal Manager / Customer Service Contact (Email or URL)"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContactDesc"
+msgstr "Optional email address or WhatsApp URL used for the Contact button on the Author page."
+
+msgid "plugins.generic.priorityDashboard.notice.enrolledSuccess"
+msgstr "Article successfully enrolled in the Priority track."
+
+msgid "plugins.generic.priorityDashboard.notice.enrolledAndEmailed"
+msgstr "Article enrolled in Priority and tracking link sent to correspondent email."
+
+msgid "plugins.generic.priorityDashboard.notice.invalidSubmission"
+msgstr "Please select an authorized journal and enter a valid article code."
+
+msgid "plugins.generic.priorityDashboard.notice.submissionNotFoundInJournal"
+msgstr "The specified article code was not found as a completed submission in the selected journal."
+
+msgid "plugins.generic.priorityDashboard.notice.alreadyEnrolled"
+msgstr "This article is already registered in the Priority track."
+
+msgid "plugins.generic.priorityDashboard.notice.emailSentSuccess"
+msgstr "Tracking link successfully sent to the correspondent email."
+
+msgid "plugins.generic.priorityDashboard.notice.emailSendFailed"
+msgstr "Could not send email. Please verify mail configuration and correspondent email."
+
+msgid "plugins.generic.priorityDashboard.notice.notesSaved"
+msgstr "Editorial notes saved."
+
+msgid "plugins.generic.priorityDashboard.notice.linkUpdated"
+msgstr "Tracking link status updated."
+
+msgid "plugins.generic.priorityDashboard.notice.turnitinUpdated"
+msgstr "Initial screening Turnitin revision status updated."
+
+msgid "plugins.generic.priorityDashboard.notice.reminderActionSaved"
+msgstr "Reminder action recorded."
+
+msgid "plugins.generic.priorityDashboard.notice.slaSaved"
+msgstr "SLA configuration saved."
+
+msgid "plugins.generic.priorityDashboard.notice.holidaySaved"
+msgstr "Holiday saved."
+
+msgid "plugins.generic.priorityDashboard.notice.holidayDeleted"
+msgstr "Holiday removed."
+
+msgid "plugins.generic.priorityDashboard.notice.accessGranted"
+msgstr "User access granted."
+
+msgid "plugins.generic.priorityDashboard.notice.accessRevoked"
+msgstr "User access revoked."
+
+msgid "plugins.generic.priorityDashboard.error.accessDeniedTitle"
+msgstr "Access Denied"
+
+msgid "plugins.generic.priorityDashboard.error.accessDenied"
+msgstr "You do not have permission to access the Priority Dashboard."
+
+msgid "plugins.generic.priorityDashboard.authorGate.pageTitle"
+msgstr "Verify Priority Article Access"
+
+msgid "plugins.generic.priorityDashboard.authorGate.heading"
+msgstr "Track Your Priority Article"
+
+msgid "plugins.generic.priorityDashboard.authorGate.instructions"
+msgstr "Enter the active correspondent email registered on this manuscript to view real-time editorial progress."
+
+msgid "plugins.generic.priorityDashboard.authorGate.emailLabel"
+msgstr "Registered Correspondent Email"
+
+msgid "plugins.generic.priorityDashboard.authorGate.emailPlaceholder"
+msgstr "name@example.com"
+
+msgid "plugins.generic.priorityDashboard.authorGate.submitButton"
+msgstr "Open Monitoring Page"
+
+msgid "plugins.generic.priorityDashboard.authorGate.errorInvalidEmail"
+msgstr "The email entered does not match the active correspondent email for this article."
+
+msgid "plugins.generic.priorityDashboard.authorGate.errorRateLimited"
+msgstr "Too many verification attempts. Please wait 15 minutes before trying again."
+
+msgid "plugins.generic.priorityDashboard.authorGate.contactHelp"
+msgstr "Email not matching? Contact the Journal Manager."
+
+msgid "plugins.generic.priorityDashboard.authorGate.contactHelpPlain"
+msgstr "Email not matching? Please contact the journal editorial office."
+
+msgid "plugins.generic.priorityDashboard.author.pageTitle"
+msgstr "Priority Article Progress"
+
+msgid "plugins.generic.priorityDashboard.author.articleCode"
+msgstr "Article Code"
+
+msgid "plugins.generic.priorityDashboard.author.codeShort"
+msgstr "Code"
+
+msgid "plugins.generic.priorityDashboard.author.submittedOn"
+msgstr "Submitted"
+
+msgid "plugins.generic.priorityDashboard.author.youAreHere"
+msgstr "You are currently in this stage"
+
+msgid "plugins.generic.priorityDashboard.author.hereMarker"
+msgstr "You are here"
+
+msgid "plugins.generic.priorityDashboard.author.waitingYourRevision"
+msgstr "Waiting for Your Revision"
+
+msgid "plugins.generic.priorityDashboard.author.waitingYourRevisionSince"
+msgstr "Since {$since}. The SLA clock is paused until your revised file is uploaded."
+
+msgid "plugins.generic.priorityDashboard.author.reviewsProgress"
+msgstr "Waiting for reviewers: {$completed} of {$assigned} review(s) received"
+
+msgid "plugins.generic.priorityDashboard.author.reviewsCountShort"
+msgstr "{$completed}/{$assigned} reviews received"
+
+msgid "plugins.generic.priorityDashboard.author.editorialInProgress"
+msgstr "Editorial evaluation is currently in progress."
+
+msgid "plugins.generic.priorityDashboard.author.issueAssigned"
+msgstr "Scheduled in Issue: {$issue}"
+
+msgid "plugins.generic.priorityDashboard.author.dayOfTarget"
+msgstr "Day {$current} of {$target} working days"
+
+msgid "plugins.generic.priorityDashboard.author.dayNumber"
+msgstr "Day {$current}"
+
+msgid "plugins.generic.priorityDashboard.author.inProgress"
+msgstr "In Progress"
+
+msgid "plugins.generic.priorityDashboard.author.stepperLabel"
+msgstr "Editorial workflow stages"
+
+msgid "plugins.generic.priorityDashboard.author.colStarted"
+msgstr "Start Date"
+
+msgid "plugins.generic.priorityDashboard.author.colRealization"
+msgstr "Progress"
+
+msgid "plugins.generic.priorityDashboard.author.roundHistoryHeading"
+msgstr "Review Round History"
+
+msgid "plugins.generic.priorityDashboard.author.journalNoteHeading"
+msgstr "Note from the Journal"
+
+msgid "plugins.generic.priorityDashboard.author.activityLogHeading"
+msgstr "Activity Log"
+
+msgid "plugins.generic.priorityDashboard.author.contactButton"
+msgstr "Contact Journal / Customer Service"
+
+msgid "plugins.generic.priorityDashboard.expired.pageTitle"
+msgstr "Priority Link Unavailable"
+
+msgid "plugins.generic.priorityDashboard.expired.heading"
+msgstr "Tracking Link Inactive"
+
+msgid "plugins.generic.priorityDashboard.expired.messageThreeMonths"
+msgstr "This Priority monitoring link has automatically expired 3 months after the final publication or editorial decision."
+
+msgid "plugins.generic.priorityDashboard.expired.messageDeactivated"
+msgstr "This Priority monitoring link has been deactivated by the journal management."
+
+msgid "plugins.generic.priorityDashboard.expired.messageInvalid"
+msgstr "The requested Priority monitoring link is invalid or no longer active."
+
+msgid "plugins.generic.priorityDashboard.log.manuscriptSubmitted"
+msgstr "Manuscript submitted by author"
+
+msgid "plugins.generic.priorityDashboard.log.priorityEnrolled"
+msgstr "Manuscript enrolled in the Priority editorial track"
+
+msgid "plugins.generic.priorityDashboard.log.turnitinRevisionRequested"
+msgstr "Initial screening requires Turnitin revision; waiting for author revision"
+
+msgid "plugins.generic.priorityDashboard.log.turnitinRevisionReceived"
+msgstr "Author revision received for initial screening & Turnitin verification"
+
+msgid "plugins.generic.priorityDashboard.log.sentToReview"
+msgstr "Initial screening completed; manuscript sent to peer review"
+
+msgid "plugins.generic.priorityDashboard.log.reviewStarted"
+msgstr "Reviewers assigned; peer review round {$round} started"
+
+msgid "plugins.generic.priorityDashboard.log.reviewReceived"
+msgstr "Review #{$index} received (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.revisionsRequested"
+msgstr "Editorial decision recorded: author revisions requested (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.authorRevisionUploaded"
+msgstr "Revised manuscript uploaded by author (Round {$round})"
+
+msgid "plugins.generic.priorityDashboard.log.newReviewRoundOpened"
+msgstr "Review Round {$round} initiated"
+
+msgid "plugins.generic.priorityDashboard.log.acceptedForCopyediting"
+msgstr "Manuscript accepted and advanced to Copyediting"
+
+msgid "plugins.generic.priorityDashboard.log.sentToProduction"
+msgstr "Copyediting completed; manuscript advanced to Production"
+
+msgid "plugins.generic.priorityDashboard.log.issueAssigned"
+msgstr "Manuscript scheduled for publication in {$issue}"
+
+msgid "plugins.generic.priorityDashboard.log.articlePublished"
+msgstr "Article published"
+
+msgid "plugins.generic.priorityDashboard.log.articleDeclined"
+msgstr "Editorial decision recorded: manuscript declined"
+
+msgid "plugins.generic.priorityDashboard.log.manualStageTransition"
+msgstr "Workflow advanced manually to {$stage}"
+
+msgid "plugins.generic.priorityDashboard.email.authorLink.subject"
+msgstr "Track Your Priority Article (Code {$submissionId})"
+
+msgid "plugins.generic.priorityDashboard.email.authorLink.body"
+msgstr ""
+"Dear {$correspondentName},\n\n"
+"Your manuscript \"{$articleTitle}\" in {$journalName} has been enrolled in the Priority track.\n"
+"Track real-time editorial progress at the following link:\n"
+"{$trackingUrl}\n\n"
+"When opening the page, please enter the correspondent email registered on this submission. "
+"This link remains active until 3 months after the article is published or declined.\n\n"
+"Best regards,\n"
+"{$journalName} Editorial Team"
+
+msgid "plugins.generic.priorityDashboard.email.enrolledNotify.subject"
+msgstr "New Priority Article Enrolled: Code {$submissionId} ({$journalName})"
+
+msgid "plugins.generic.priorityDashboard.email.enrolledNotify.body"
+msgstr ""
+"Hello {$recipientName},\n\n"
+"Submission #{$submissionId} (\"{$articleTitle}\") in {$journalName} has been enrolled in the Priority track.\n"
+"Open the Priority Dashboard: {$dashboardUrl}\n"
+
+msgid "plugins.generic.priorityDashboard.email.dailyDigest.subject"
+msgstr "Priority Digest {$date}: {$overdueCount} overdue, {$approachingCount} approaching deadline"
+
+msgid "plugins.generic.priorityDashboard.email.dailyDigest.body"
+msgstr ""
+"Hello {$recipientName},\n\n"
+"Daily Priority SLA Summary ({$date}): {$overdueCount} overdue, {$approachingCount} approaching deadline.\n\n"
+"{$itemsList}\n\n"
+"Open Priority Dashboard: {$dashboardUrl}\n"
+
+msgid "plugins.generic.priorityDashboard.csv.submissionId"
+msgstr "Article Code"
+
+msgid "plugins.generic.priorityDashboard.csv.journal"
+msgstr "Journal"
+
+msgid "plugins.generic.priorityDashboard.csv.articleTitle"
+msgstr "Article Title"
+
+msgid "plugins.generic.priorityDashboard.csv.currentStage"
+msgstr "Current Stage"
+
+msgid "plugins.generic.priorityDashboard.csv.stage"
+msgstr "Stage"
+
+msgid "plugins.generic.priorityDashboard.csv.dueDate"
+msgstr "Due Date"
+
+msgid "plugins.generic.priorityDashboard.csv.slaStatus"
+msgstr "SLA Status"
+
+msgid "plugins.generic.priorityDashboard.csv.enrolledAt"
+msgstr "Enrolled Date"
+
+msgid "plugins.generic.priorityDashboard.csv.linkStatus"
+msgstr "Link Status"
+
+msgid "plugins.generic.priorityDashboard.csv.totalArticles"
+msgstr "Total Priority Articles"
+
+msgid "plugins.generic.priorityDashboard.csv.compliantArticles"
+msgstr "Compliant Articles"
+
+msgid "plugins.generic.priorityDashboard.csv.delayedArticles"
+msgstr "Delayed Articles"
+
+msgid "plugins.generic.priorityDashboard.csv.complianceRate"
+msgstr "Compliance Rate"
+
+msgid "plugins.generic.priorityDashboard.csv.targetDays"
+msgstr "Target SLA (Working Days)"
+
+msgid "plugins.generic.priorityDashboard.csv.netRealizationDays"
+msgstr "Net Realization (Working Days)"
+
+msgid "plugins.generic.priorityDashboard.csv.authorPauseDays"
+msgstr "Author Revision Pause (Days)"
+
+msgid "plugins.generic.priorityDashboard.task.name"
+msgstr "Priority Dashboard Daily SLA & Reminder Task"
+
+msgid "plugins.generic.priorityDashboard.task.noEnabledJournals"
+msgstr "No journals currently have the Priority Dashboard plugin enabled."
+
+msgid "plugins.generic.priorityDashboard.task.completedSummary"
+msgstr "Sent {$digestsSent} daily digest(s), logged {$remindersLogged} reminder(s), and purged {$purgedRows} expired access log(s)."

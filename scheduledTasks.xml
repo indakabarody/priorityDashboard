@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  * scheduledTasks.xml
+  *
+  * Copyright (c) 2026 Indaka Barody
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+  *
+  * Scheduled tasks registry for the Priority Dashboard plugin.
+  -->
+<!DOCTYPE scheduled_tasks SYSTEM "../../../lib/pkp/dtd/scheduledTasks.dtd">
+
+<scheduled_tasks>
+	<task class="plugins.generic.priorityDashboard.classes.tasks.PriorityReminderScheduledTask">
+		<descr>Synchronize Priority articles, send daily SLA and Turnitin reminder digests to assigned Journal Managers, and enforce 12-month access log retention.</descr>
+		<frequency hour="7" minute="0"/>
+	</task>
+</scheduled_tasks>
