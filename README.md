@@ -25,7 +25,7 @@ The plugin operates entirely through OJS 3.3 hooks, handlers, scheduled tasks, a
   - **Review Round 2+ / Post-Revision Verification**: Default `3` working days per revision check cycle.
   - **Copyediting & Production**: Follows issue scheduling; displays the assigned OJS Issue only after the manuscript has been accepted and scheduled.
 - **SLA Pause Rule**: The SLA clock pauses exclusively while awaiting author revisions and resumes automatically as soon as the author uploads a revised file.
-- **Mid-Workflow Enrollment**: Manuscripts enrolled partway through the editorial workflow evaluate SLA targets starting from the active stage at enrollment, marking earlier stages as `Not Evaluated` (`Tidak Dinilai`).
+- **Mid-Workflow Enrollment**: Manuscripts enrolled partway through the editorial workflow evaluate SLA targets starting from the active stage at enrollment, marking earlier stages as `Not Evaluated`.
 
 ### 3. Role-Based Access Control & Security Auditing
 - Backend dashboard access (`/{journalPath}/priorityDashboard`) and sidebar navigation are restricted strictly to **OJS Site Administrators** and **users explicitly assigned per journal** by an administrator.

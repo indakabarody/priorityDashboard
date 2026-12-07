@@ -16,22 +16,19 @@ import('plugins.generic.priorityDashboard.classes.domain.PriorityConstants');
 class PriorityCalendarService
 {
     /**
-     * Determine whether a given YYYY-MM-DD date is a working day (Monday-Friday and not a configured holiday).
+     * Determine whether a given YYYY-MM-DD date is a working day (within configured working days and not a holiday).
      *
      * @param string $dateStr Date string parseable by strtotime
      * @param array<string, mixed> $holidayMap Map of 'YYYY-MM-DD' => description (or list of 'YYYY-MM-DD')
+     * @param int[]|null $workingDays ISO-8601 weekday numbers (1=Mon .. 7=Sun); defaults to Mon-Fri
      * @return bool
      */
-    public function isWorkingDay($dateStr, $holidayMap = [])
+    public function isWorkingDay($dateStr, $holidayMap = [], $workingDays = null)
     {
         $ts = strtotime(date('Y-m-d', strtotime($dateStr)));
-        $dayOfWeek = (int) date('N', $ts); // 1 (Mon) .. 7 (Sun)
-        if ($dayOfWeek >= 6) {
-            return false;
-        }
-        $normalized = date('Y-m-d', $ts);
+        $normalizedWorkingDays = $this->normalizeWorkingDays($workingDays);
         $normalizedHolidays = $this->normalizeHolidays($holidayMap);
-        return !isset($normalizedHolidays[$normalized]);
+        return $this->isTimestampWorkingDay($ts, $normalizedHolidays, $normalizedWorkingDays);
     }
 
     /**
@@ -42,9 +39,10 @@ class PriorityCalendarService
      * @param int $daysToAdd
      * @param string $dayType 'working' or 'calendar'
      * @param array $holidayMap
+     * @param int[]|null $workingDays ISO-8601 weekday numbers (1=Mon .. 7=Sun); defaults to Mon-Fri
      * @return string Formatted 'Y-m-d H:i:s'
      */
-    public function addDays($startDateTime, $daysToAdd, $dayType = PriorityConstants::DAY_TYPE_WORKING, $holidayMap = [])
+    public function addDays($startDateTime, $daysToAdd, $dayType = PriorityConstants::DAY_TYPE_WORKING, $holidayMap = [], $workingDays = null)
     {
         $daysToAdd = max(0, (int) $daysToAdd);
         $startTs = strtotime($startDateTime);
@@ -57,10 +55,11 @@ class PriorityCalendarService
         }
 
         $normalizedHolidays = $this->normalizeHolidays($holidayMap);
+        $normalizedWorkingDays = $this->normalizeWorkingDays($workingDays);
 
-        // If start date falls on a weekend/holiday and daysToAdd === 0, roll to next working day
+        // If start date falls on a non-working day/holiday and daysToAdd === 0, roll to next working day
         if ($daysToAdd === 0) {
-            while (!$this->isTimestampWorkingDay($cursorTs, $normalizedHolidays)) {
+            while (!$this->isTimestampWorkingDay($cursorTs, $normalizedHolidays, $normalizedWorkingDays)) {
                 $cursorTs = strtotime('+1 day', $cursorTs);
             }
             return date('Y-m-d', $cursorTs) . ' ' . $timePart;
@@ -69,7 +68,7 @@ class PriorityCalendarService
         $added = 0;
         while ($added < $daysToAdd) {
             $cursorTs = strtotime('+1 day', $cursorTs);
-            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays)) {
+            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays, $normalizedWorkingDays)) {
                 $added++;
             }
         }
@@ -85,9 +84,10 @@ class PriorityCalendarService
      * @param string $endDateTime
      * @param string $dayType 'working' or 'calendar'
      * @param array $holidayMap
+     * @param int[]|null $workingDays ISO-8601 weekday numbers (1=Mon .. 7=Sun); defaults to Mon-Fri
      * @return int
      */
-    public function countDaysBetween($startDateTime, $endDateTime, $dayType = PriorityConstants::DAY_TYPE_WORKING, $holidayMap = [])
+    public function countDaysBetween($startDateTime, $endDateTime, $dayType = PriorityConstants::DAY_TYPE_WORKING, $holidayMap = [], $workingDays = null)
     {
         $startDate = date('Y-m-d', strtotime($startDateTime));
         $endDate = date('Y-m-d', strtotime($endDateTime));
@@ -113,11 +113,12 @@ class PriorityCalendarService
         }
 
         $normalizedHolidays = $this->normalizeHolidays($holidayMap);
+        $normalizedWorkingDays = $this->normalizeWorkingDays($workingDays);
         $count = 0;
         $cursorTs = $startTs;
         while ($cursorTs < $endTs) {
             $cursorTs = strtotime('+1 day', $cursorTs);
-            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays)) {
+            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays, $normalizedWorkingDays)) {
                 $count++;
             }
         }
@@ -132,9 +133,10 @@ class PriorityCalendarService
      * @param string $fromDate
      * @param string $toDate
      * @param array $holidayMap
+     * @param int[]|null $workingDays ISO-8601 weekday numbers (1=Mon .. 7=Sun); defaults to Mon-Fri
      * @return string[]
      */
-    public function getWorkingDatesInRange($fromDate, $toDate, $holidayMap = [])
+    public function getWorkingDatesInRange($fromDate, $toDate, $holidayMap = [], $workingDays = null)
     {
         $startTs = strtotime(date('Y-m-d', strtotime($fromDate)) . ' 12:00:00');
         $endTs = strtotime(date('Y-m-d', strtotime($toDate)) . ' 12:00:00');
@@ -143,10 +145,11 @@ class PriorityCalendarService
         }
 
         $normalizedHolidays = $this->normalizeHolidays($holidayMap);
+        $normalizedWorkingDays = $this->normalizeWorkingDays($workingDays);
         $dates = [];
         $cursorTs = $startTs;
         while ($cursorTs <= $endTs) {
-            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays)) {
+            if ($this->isTimestampWorkingDay($cursorTs, $normalizedHolidays, $normalizedWorkingDays)) {
                 $dates[] = date('Y-m-d', $cursorTs);
             }
             $cursorTs = strtotime('+1 day', $cursorTs);
@@ -178,16 +181,44 @@ class PriorityCalendarService
     }
 
     /**
-     * Internal helper checking timestamp against Monday-Friday and normalized holiday map.
+     * Normalize working-day configuration into a lookup map [isoWeekday => true].
+     * Falls back to Monday-Friday (1..5) if empty or invalid to guarantee termination.
+     *
+     * @param int[]|null $workingDays
+     * @return array<int, bool>
+     */
+    public function normalizeWorkingDays($workingDays = null)
+    {
+        $map = [];
+        if (is_array($workingDays)) {
+            foreach ($workingDays as $day) {
+                $d = (int) $day;
+                if ($d >= 1 && $d <= 7) {
+                    $map[$d] = true;
+                }
+            }
+        }
+        if (empty($map)) {
+            foreach (PriorityConstants::DEFAULT_WORKING_DAYS as $d) {
+                $map[$d] = true;
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * Internal helper checking timestamp against configured working days and normalized holiday map.
      *
      * @param int $ts
      * @param array<string, bool> $normalizedHolidays
+     * @param array<int, bool>|null $normalizedWorkingDays
      * @return bool
      */
-    protected function isTimestampWorkingDay($ts, $normalizedHolidays)
+    protected function isTimestampWorkingDay($ts, $normalizedHolidays, $normalizedWorkingDays = null)
     {
+        $workingMap = $normalizedWorkingDays ?: $this->normalizeWorkingDays(null);
         $dayOfWeek = (int) date('N', $ts);
-        if ($dayOfWeek >= 6) {
+        if (!isset($workingMap[$dayOfWeek])) {
             return false;
         }
         $dateKey = date('Y-m-d', $ts);

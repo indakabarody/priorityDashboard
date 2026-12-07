@@ -39,6 +39,12 @@
 		{fbvFormSection title="plugins.generic.priorityDashboard.settings.approachingThresholdDays"}
 			{fbvElement type="text" id="approachingThresholdDays" value=$approachingThresholdDays size=$fbvStyles.size.SMALL}
 		{/fbvFormSection}
+		{fbvFormSection title="plugins.generic.priorityDashboard.settings.workingDays" description="plugins.generic.priorityDashboard.settings.workingDaysDesc" list=true}
+			{foreach from=$weekdayOptions key="dayNum" item="dayLabel"}
+				{assign var="isWorkingDayChecked" value=in_array($dayNum, $workingDays)}
+				{fbvElement type="checkbox" id="workingDays-`$dayNum`" name="workingDays[]" value=$dayNum checked=$isWorkingDayChecked label=$dayLabel translate=false}
+			{/foreach}
+		{/fbvFormSection}
 		{fbvFormSection title="plugins.generic.priorityDashboard.settings.supportContact" description="plugins.generic.priorityDashboard.settings.supportContactDesc"}
 			{fbvElement type="text" id="supportContact" value=$supportContact}
 		{/fbvFormSection}

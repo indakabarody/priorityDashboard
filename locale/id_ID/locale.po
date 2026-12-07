@@ -769,3 +769,30 @@ msgstr "Tidak ada jurnal yang mengaktifkan plugin Dashboard Priority saat ini."
 
 msgid "plugins.generic.priorityDashboard.task.completedSummary"
 msgstr "Terkirim {$digestsSent} ringkasan harian, tercatat {$remindersLogged} pengingat, dan dihapus {$purgedRows} log percobaan akses kedaluwarsa."
+
+msgid "plugins.generic.priorityDashboard.settings.workingDays"
+msgstr "Hari Kerja"
+
+msgid "plugins.generic.priorityDashboard.settings.workingDaysDesc"
+msgstr "Pilih hari kerja editorial yang berlaku untuk perhitungan SLA dan pengiriman reminder (default: Senin–Jumat). Minimal satu hari harus dipilih."
+
+msgid "plugins.generic.priorityDashboard.weekday.1"
+msgstr "Senin"
+
+msgid "plugins.generic.priorityDashboard.weekday.2"
+msgstr "Selasa"
+
+msgid "plugins.generic.priorityDashboard.weekday.3"
+msgstr "Rabu"
+
+msgid "plugins.generic.priorityDashboard.weekday.4"
+msgstr "Kamis"
+
+msgid "plugins.generic.priorityDashboard.weekday.5"
+msgstr "Jumat"
+
+msgid "plugins.generic.priorityDashboard.weekday.6"
+msgstr "Sabtu"
+
+msgid "plugins.generic.priorityDashboard.weekday.7"
+msgstr "Minggu"

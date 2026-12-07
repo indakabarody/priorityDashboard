@@ -116,6 +116,9 @@ class PriorityWorkflowSynchronizer {
 		$contextId = (int) $subRow->context_id;
 		$slaConfigs = $this->slaConfigDao->getConfigByContextId($contextId);
 		$holidayMap = $this->holidayDao->getHolidayMap($contextId);
+		$workingDays = !empty($options['workingDays']) && is_array($options['workingDays'])
+			? $options['workingDays']
+			: $this->fetchWorkingDaysForContext($contextId);
 
 		$journalInfo = $this->fetchJournalInfo($contextId, $locale);
 		$pubInfo = $this->fetchPublicationAndCorrespondent($subRow, $locale);
@@ -185,7 +188,7 @@ class PriorityWorkflowSynchronizer {
 			);
 		}
 
-		// Auto-resume Turnitin wait if author uploaded a new file during Initial Screening wait ()
+		// Auto-resume Turnitin wait if author uploaded a new file during Initial Screening wait
 		if ($priorityArticle->getIsTurnitinWaiting() && !$initialCompletedAt) {
 			$waitingSince = $priorityArticle->getTurnitinWaitingSince();
 			$uploadedAfterWait = $this->findAuthorFileAfter($submissionFiles, $waitingSince, [
@@ -194,7 +197,7 @@ class PriorityWorkflowSynchronizer {
 				self::OJS_FILE_REVIEW_REVISION,
 			]);
 			if ($uploadedAfterWait) {
-				$this->resumeTurnitinWait($priorityArticle, $uploadedAfterWait['updatedAt'], $slaConfigs, $holidayMap);
+				$this->resumeTurnitinWait($priorityArticle, $uploadedAfterWait['updatedAt'], $slaConfigs, $holidayMap, null, $workingDays);
 			}
 		} elseif ($priorityArticle->getIsTurnitinWaiting() && $initialCompletedAt) {
 			// Initial screening completed, clear Turnitin waiting flag
@@ -223,6 +226,7 @@ class PriorityWorkflowSynchronizer {
 			'isNotEvaluated' => $initialNotEvaluated,
 			'approachingThresholdDays' => $approachingThreshold,
 			'holidayMap' => $holidayMap,
+			'workingDays' => $workingDays,
 			'now' => $now,
 		]);
 
@@ -323,6 +327,7 @@ class PriorityWorkflowSynchronizer {
 					'isNotEvaluated' => $roundNotEvaluated,
 					'approachingThresholdDays' => $approachingThreshold,
 					'holidayMap' => $holidayMap,
+					'workingDays' => $workingDays,
 					'now' => $now,
 				]);
 
@@ -369,7 +374,8 @@ class PriorityWorkflowSynchronizer {
 					$roundNotEvaluated,
 					$approachingThreshold,
 					$holidayMap,
-					$now
+					$now,
+					$workingDays
 				);
 
 				foreach ($revisionCycles as $cycle) {
@@ -585,7 +591,7 @@ class PriorityWorkflowSynchronizer {
 
 		// Determine current active timeline item & Turnitin 3-day reminder status
 		$currentTimelineItem = $this->resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined);
-		$turnitinRecheckInfo = $this->evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now);
+		$turnitinRecheckInfo = $this->evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now, $workingDays);
 		$activityLogs = $this->formatActivityLogs($this->activityLogDao->getBySubmissionId($submissionId));
 		$stepper = $this->buildStepper($subRow, $inOrPastReview, $inOrPastCopyediting, $inOrPastProduction, $isPublished, $isDeclined);
 
@@ -656,13 +662,14 @@ class PriorityWorkflowSynchronizer {
 		$slaConfigs = $this->slaConfigDao->getConfigByContextId($priorityArticle->getContextId());
 		$holidayMap = $this->holidayDao->getHolidayMap($priorityArticle->getContextId());
 
-		$this->resumeTurnitinWait($priorityArticle, $timestamp, $slaConfigs, $holidayMap, $actorUserId);
+		$workingDays = $this->fetchWorkingDaysForContext($priorityArticle->getContextId());
+		$this->resumeTurnitinWait($priorityArticle, $timestamp, $slaConfigs, $holidayMap, $actorUserId, $workingDays);
 	}
 
 	/**
 	 * Internal helper to finalize Turnitin pause interval and start the 3-working-day Turnitin re-check cycle.
 	 */
-	protected function resumeTurnitinWait($priorityArticle, $receivedAt, $slaConfigs, $holidayMap, $actorUserId = null) {
+	protected function resumeTurnitinWait($priorityArticle, $receivedAt, $slaConfigs, $holidayMap, $actorUserId = null, $workingDays = null) {
 		$submissionId = $priorityArticle->getSubmissionId();
 		$waitingSince = $priorityArticle->getTurnitinWaitingSince();
 		$initialCfg = $slaConfigs[PriorityConstants::SLA_KEY_INITIAL_SCREENING];
@@ -674,7 +681,8 @@ class PriorityWorkflowSynchronizer {
 				$waitingSince,
 				$receivedAt,
 				$initialCfg['dayType'],
-				$holidayMap
+				$holidayMap,
+				$workingDays
 			));
 		}
 
@@ -703,7 +711,7 @@ class PriorityWorkflowSynchronizer {
 	/**
 	 * Evaluate whether Initial Screening requires a repeating 3-working-day Turnitin re-check reminder.
 	 */
-	protected function evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now) {
+	protected function evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now, $workingDays = null) {
 		$receivedAt = $priorityArticle->getTurnitinRevisionReceivedAt();
 		if (
 			!$receivedAt
@@ -722,7 +730,8 @@ class PriorityWorkflowSynchronizer {
 			$receivedAt,
 			$now,
 			PriorityConstants::DAY_TYPE_WORKING,
-			$holidayMap
+			$holidayMap,
+			$workingDays
 		));
 
 		$interval = PriorityConstants::DEFAULT_TURNITIN_RECHECK_DAYS;
@@ -751,7 +760,8 @@ class PriorityWorkflowSynchronizer {
 		$roundNotEvaluated,
 		$approachingThreshold,
 		$holidayMap,
-		$now
+		$now,
+		$workingDays = null
 	) {
 		$cycles = [];
 		$subRoundIndex = 0;
@@ -786,7 +796,8 @@ class PriorityWorkflowSynchronizer {
 					$dec['dateDecided'],
 					$revisionFile['updatedAt'],
 					$nextRoundCfg['dayType'],
-					$holidayMap
+					$holidayMap,
+					$workingDays
 				));
 
 				// If a new review_round row (R+1) was opened for Resubmit, R+1 handles the 3-day SLA;
@@ -812,6 +823,7 @@ class PriorityWorkflowSynchronizer {
 						'isNotEvaluated' => $roundNotEvaluated,
 						'approachingThresholdDays' => $approachingThreshold,
 						'holidayMap' => $holidayMap,
+						'workingDays' => $workingDays,
 						'now' => $now,
 					]);
 					$eval['pausedDays'] = $pauseDays;
@@ -853,6 +865,7 @@ class PriorityWorkflowSynchronizer {
 					'isNotEvaluated' => $roundNotEvaluated,
 					'approachingThresholdDays' => $approachingThreshold,
 					'holidayMap' => $holidayMap,
+					'workingDays' => $workingDays,
 					'now' => $now,
 				]);
 
@@ -1061,6 +1074,12 @@ class PriorityWorkflowSynchronizer {
 		return $formatted !== '' ? $formatted : ('#' . (int) $issueId);
 	}
 
+	/**
+	 * Fetch all editorial decisions for a submission ordered chronologically.
+	 *
+	 * @param int $submissionId
+	 * @return array
+	 */
 	protected function fetchDecisions($submissionId) {
 		if (!Capsule::schema()->hasTable('edit_decisions')) {
 			return [];
@@ -1085,6 +1104,12 @@ class PriorityWorkflowSynchronizer {
 		return $list;
 	}
 
+	/**
+	 * Fetch all review rounds for a submission ordered by stage and round number.
+	 *
+	 * @param int $submissionId
+	 * @return array
+	 */
 	protected function fetchReviewRounds($submissionId) {
 		if (!Capsule::schema()->hasTable('review_rounds')) {
 			return [];
@@ -1107,6 +1132,12 @@ class PriorityWorkflowSynchronizer {
 		return $list;
 	}
 
+	/**
+	 * Fetch all review assignments for a submission without exposing reviewer identities.
+	 *
+	 * @param int $submissionId
+	 * @return array
+	 */
 	protected function fetchReviewAssignments($submissionId) {
 		if (!Capsule::schema()->hasTable('review_assignments')) {
 			return [];
@@ -1134,6 +1165,12 @@ class PriorityWorkflowSynchronizer {
 		return $list;
 	}
 
+	/**
+	 * Fetch submission file timestamps for author revision detection.
+	 *
+	 * @param int $submissionId
+	 * @return array
+	 */
 	protected function fetchSubmissionFiles($submissionId) {
 		if (!Capsule::schema()->hasTable('submission_files')) {
 			return [];
@@ -1156,6 +1193,12 @@ class PriorityWorkflowSynchronizer {
 		return $list;
 	}
 
+	/**
+	 * Find the first editorial decision that exits Initial Screening.
+	 *
+	 * @param array $decisions
+	 * @return array|null
+	 */
 	protected function findInitialScreeningExitDecision($decisions) {
 		foreach ($decisions as $d) {
 			if (
@@ -1173,6 +1216,13 @@ class PriorityWorkflowSynchronizer {
 		return null;
 	}
 
+	/**
+	 * Find the first decision matching any of the given OJS decision constants.
+	 *
+	 * @param array $decisions
+	 * @param int[] $types
+	 * @return array|null
+	 */
 	protected function findDecisionByTypes($decisions, $types) {
 		foreach ($decisions as $d) {
 			if (in_array((int) $d['decision'], $types, true)) {
@@ -1182,6 +1232,15 @@ class PriorityWorkflowSynchronizer {
 		return null;
 	}
 
+	/**
+	 * Infer the Initial Screening exit timestamp when a manuscript was moved manually.
+	 *
+	 * @param array $reviewAssignments
+	 * @param array $decisions
+	 * @param object $subRow
+	 * @param string $now
+	 * @return string
+	 */
 	protected function inferFirstPostInitialTimestamp($reviewAssignments, $decisions, $subRow, $now) {
 		foreach ($reviewAssignments as $ra) {
 			if (!empty($ra['dateAssigned'])) {
@@ -1194,6 +1253,15 @@ class PriorityWorkflowSynchronizer {
 		return $subRow->last_modified ?: $now;
 	}
 
+	/**
+	 * Find the earliest author file upload after a given timestamp within allowed file stages.
+	 *
+	 * @param array $submissionFiles
+	 * @param string $afterDateTime
+	 * @param int[] $allowedFileStages
+	 * @param string|null $beforeDateTime
+	 * @return array|null
+	 */
 	protected function findAuthorFileAfter($submissionFiles, $afterDateTime, $allowedFileStages, $beforeDateTime = null) {
 		if (!$afterDateTime) {
 			return null;
@@ -1213,6 +1281,14 @@ class PriorityWorkflowSynchronizer {
 		return null;
 	}
 
+	/**
+	 * Filter review assignments belonging to a specific review round.
+	 *
+	 * @param array $reviewAssignments
+	 * @param int $roundId
+	 * @param int $roundNum
+	 * @return array
+	 */
 	protected function filterAssignmentsForRound($reviewAssignments, $roundId, $roundNum) {
 		$items = [];
 		foreach ($reviewAssignments as $ra) {
@@ -1284,6 +1360,15 @@ class PriorityWorkflowSynchronizer {
 		];
 	}
 
+	/**
+	 * Filter editorial decisions belonging to a specific review round and stage.
+	 *
+	 * @param array $decisions
+	 * @param int $roundId
+	 * @param int $roundNum
+	 * @param int $stageId
+	 * @return array
+	 */
 	protected function filterDecisionsForRound($decisions, $roundId, $roundNum, $stageId) {
 		$items = [];
 		foreach ($decisions as $d) {
@@ -1297,6 +1382,17 @@ class PriorityWorkflowSynchronizer {
 		return $items;
 	}
 
+	/**
+	 * Determine the SLA start timestamp for a review round.
+	 *
+	 * @param int $roundNum
+	 * @param array $roundStats
+	 * @param array $decisions
+	 * @param array $submissionFiles
+	 * @param string|null $initialCompletedAt
+	 * @param string $dateSubmitted
+	 * @return string|null
+	 */
 	protected function determineRoundStartDate($roundNum, $roundStats, $decisions, $submissionFiles, $initialCompletedAt, $dateSubmitted) {
 		if ($roundNum === 1) {
 			if (!empty($roundStats['firstAssignedAt'])) {
@@ -1309,7 +1405,7 @@ class PriorityWorkflowSynchronizer {
 			return $initialCompletedAt ?: $dateSubmitted;
 		}
 
-		// Round 2+: starts when author revision is received & new round created ()
+		// Round 2+: starts when author revision is received & new round created
 		$prevRoundDecision = null;
 		foreach ($decisions as $d) {
 			if ((int) $d['round'] === ($roundNum - 1) && in_array((int) $d['decision'], [self::OJS_DECISION_RESUBMIT, self::OJS_DECISION_PENDING_REVISIONS, self::OJS_DECISION_NEW_ROUND], true)) {
@@ -1334,6 +1430,15 @@ class PriorityWorkflowSynchronizer {
 		return $roundStats['firstAssignedAt'] ?: ($initialCompletedAt ?: $dateSubmitted);
 	}
 
+	/**
+	 * Infer a review round completion timestamp when transitioned manually without a recorded decision.
+	 *
+	 * @param array $decisions
+	 * @param object $subRow
+	 * @param string|null $roundStartAt
+	 * @param string $now
+	 * @return string
+	 */
 	protected function inferRoundManualEndDate($decisions, $subRow, $roundStartAt, $now) {
 		foreach ($decisions as $d) {
 			if ($roundStartAt && $d['dateDecided'] >= $roundStartAt && (int) $d['stageId'] >= self::OJS_STAGE_EDITING) {
@@ -1343,6 +1448,13 @@ class PriorityWorkflowSynchronizer {
 		return $subRow->last_modified ?: $now;
 	}
 
+	/**
+	 * Record a sanitized public activity log entry for an editorial decision.
+	 *
+	 * @param int $submissionId
+	 * @param array $dec
+	 * @return void
+	 */
 	protected function recordDecisionActivity($submissionId, $dec) {
 		$code = (int) $dec['decision'];
 		$sourceKey = 'decision:' . (int) $dec['editDecisionId'];
@@ -1414,6 +1526,23 @@ class PriorityWorkflowSynchronizer {
 		}
 	}
 
+	/**
+	 * Persist a synchronized stage SLA evaluation into priority_stage_log.
+	 *
+	 * @param int $submissionId
+	 * @param string $stageKey
+	 * @param int $round
+	 * @param int $subRound
+	 * @param string|null $startedAt
+	 * @param string|null $completedAt
+	 * @param string|null $pausedSince
+	 * @param int $accumulatedPaused
+	 * @param int $targetDays
+	 * @param string $dayType
+	 * @param array $eval
+	 * @param bool $isManual
+	 * @return PriorityStageLog
+	 */
 	protected function persistStageLog(
 		$submissionId,
 		$stageKey,
@@ -1447,6 +1576,16 @@ class PriorityWorkflowSynchronizer {
 		return $this->stageLogDao->saveObject($log);
 	}
 
+	/**
+	 * Build a structured timeline entry from a persisted stage log and SLA evaluation.
+	 *
+	 * @param PriorityStageLog $stageLog
+	 * @param array $eval
+	 * @param array $cfg
+	 * @param bool $isCurrent
+	 * @param array|null $reviewStats
+	 * @return array
+	 */
 	protected function buildTimelineItem($stageLog, $eval, $cfg, $isCurrent, $reviewStats = null) {
 		$stageKey = $stageLog->getStageKey();
 		$round = $stageLog->getRound();
@@ -1481,6 +1620,13 @@ class PriorityWorkflowSynchronizer {
 		];
 	}
 
+	/**
+	 * Build a placeholder timeline entry for an upcoming (not yet reached) editorial stage.
+	 *
+	 * @param string $stageKey
+	 * @param array $cfg
+	 * @return array
+	 */
 	protected function buildPendingTimelineItem($stageKey, $cfg) {
 		return [
 			'stageLogId' => null,
@@ -1511,6 +1657,14 @@ class PriorityWorkflowSynchronizer {
 		];
 	}
 
+	/**
+	 * Resolve the single active/current stage item from the full stage timeline.
+	 *
+	 * @param array $stageTimeline
+	 * @param bool $isPublished
+	 * @param bool $isDeclined
+	 * @return array|null
+	 */
 	protected function resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined) {
 		if ($isPublished) {
 			return [
@@ -1555,6 +1709,17 @@ class PriorityWorkflowSynchronizer {
 		return $stageTimeline[0] ?? null;
 	}
 
+	/**
+	 * Build the 6-step visual workflow stepper state for the Author Portal.
+	 *
+	 * @param object $subRow
+	 * @param bool $inOrPastReview
+	 * @param bool $inOrPastCopyediting
+	 * @param bool $inOrPastProduction
+	 * @param bool $isPublished
+	 * @param bool $isDeclined
+	 * @return array
+	 */
 	protected function buildStepper($subRow, $inOrPastReview, $inOrPastCopyediting, $inOrPastProduction, $isPublished, $isDeclined) {
 		$stageId = (int) $subRow->stage_id;
 		$steps = [
@@ -1600,6 +1765,12 @@ class PriorityWorkflowSynchronizer {
 		return $steps;
 	}
 
+	/**
+	 * Format persisted activity log records into localized chronological public entries.
+	 *
+	 * @param PriorityActivityLog[] $activityLogObjects
+	 * @return array
+	 */
 	protected function formatActivityLogs($activityLogObjects) {
 		$items = [];
 		foreach ($activityLogObjects as $logObj) {
@@ -1615,10 +1786,24 @@ class PriorityWorkflowSynchronizer {
 		return $items;
 	}
 
+	/**
+	 * Translate a stage key into its localized display label.
+	 *
+	 * @param string $stageKey
+	 * @param string $locale
+	 * @return string
+	 */
 	protected function translateStageName($stageKey, $locale) {
 		return $this->translateSafe('plugins.generic.priorityDashboard.stage.' . $stageKey);
 	}
 
+	/**
+	 * Safely translate a locale key using OJS localization when available.
+	 *
+	 * @param string $key
+	 * @param array $params
+	 * @return string
+	 */
 	protected function translateSafe($key, $params = []) {
 		if (function_exists('__')) {
 			return __($key, $params);
@@ -1626,6 +1811,41 @@ class PriorityWorkflowSynchronizer {
 		return $key;
 	}
 
+	/**
+	 * Fetch configured working days (ISO-8601: 1=Mon .. 7=Sun) for a journal from plugin_settings.
+	 * Defaults to Monday-Friday ([1, 2, 3, 4, 5]).
+	 *
+	 * @param int $contextId
+	 * @return int[]
+	 */
+	protected function fetchWorkingDaysForContext($contextId) {
+		if (!Capsule::schema()->hasTable('plugin_settings')) {
+			return PriorityConstants::DEFAULT_WORKING_DAYS;
+		}
+		$row = Capsule::table('plugin_settings')
+			->where('plugin_name', 'prioritydashboardplugin')
+			->where('context_id', (int) $contextId)
+			->where('setting_name', 'workingDays')
+			->first();
+		if (!$row || trim((string) $row->setting_value) === '') {
+			return PriorityConstants::DEFAULT_WORKING_DAYS;
+		}
+		$days = [];
+		foreach (explode(',', (string) $row->setting_value) as $part) {
+			$d = (int) trim($part);
+			if ($d >= 1 && $d <= 7 && !in_array($d, $days, true)) {
+				$days[] = $d;
+			}
+		}
+		sort($days);
+		return !empty($days) ? $days : PriorityConstants::DEFAULT_WORKING_DAYS;
+	}
+
+	/**
+	 * Detect the current OJS locale, falling back to en_US.
+	 *
+	 * @return string
+	 */
 	protected function detectLocale() {
 		if (class_exists('AppLocale')) {
 			return AppLocale::getLocale();

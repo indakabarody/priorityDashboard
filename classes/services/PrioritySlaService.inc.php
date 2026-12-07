@@ -43,6 +43,7 @@ class PrioritySlaService
      *   @type bool $isNotEvaluated True if stage occurred prior to Priority enrollment
      *   @type int $approachingThresholdDays Default 2 working days
      *   @type array $holidayMap
+     *   @type int[]|null $workingDays ISO-8601 weekday numbers (1=Mon .. 7=Sun); defaults to Mon-Fri
      *   @type string|null $now Reference datetime
      * }
      * @return array{
@@ -61,6 +62,7 @@ class PrioritySlaService
         $now = !empty($params['now']) ? $params['now'] : date('Y-m-d H:i:s');
         $dayType = !empty($params['dayType']) ? $params['dayType'] : PriorityConstants::DAY_TYPE_WORKING;
         $holidayMap = isset($params['holidayMap']) && is_array($params['holidayMap']) ? $params['holidayMap'] : [];
+        $workingDays = isset($params['workingDays']) && is_array($params['workingDays']) ? $params['workingDays'] : null;
         $targetDays = isset($params['targetDays']) ? max(0, (int) $params['targetDays']) : 0;
         $hasSla = isset($params['hasSla']) ? (bool) $params['hasSla'] : true;
         $isNotEvaluated = !empty($params['isNotEvaluated']);
@@ -74,7 +76,7 @@ class PrioritySlaService
         if ($isNotEvaluated) {
             $netDays = 0;
             if ($startedAt && $completedAt) {
-                $total = max(0, $this->calendarService->countDaysBetween($startedAt, $completedAt, $dayType, $holidayMap));
+                $total = max(0, $this->calendarService->countDaysBetween($startedAt, $completedAt, $dayType, $holidayMap, $workingDays));
                 $netDays = max(0, $total - $accumulatedPausedDays);
             }
             return [
@@ -90,7 +92,7 @@ class PrioritySlaService
         }
 
         if (!$hasSla) {
-            $netDays = $startedAt ? max(0, $this->calendarService->countDaysBetween($startedAt, $completedAt ?: $now, $dayType, $holidayMap)) : 0;
+            $netDays = $startedAt ? max(0, $this->calendarService->countDaysBetween($startedAt, $completedAt ?: $now, $dayType, $holidayMap, $workingDays)) : 0;
             return [
                 'dueAt' => null,
                 'netDays' => $netDays,
@@ -119,16 +121,16 @@ class PrioritySlaService
         // Calculate active pause days if currently waiting for author revision
         $activePauseDays = 0;
         if ($pausedSince && !$completedAt) {
-            $activePauseDays = max(0, $this->calendarService->countDaysBetween($pausedSince, $now, $dayType, $holidayMap));
+            $activePauseDays = max(0, $this->calendarService->countDaysBetween($pausedSince, $now, $dayType, $holidayMap, $workingDays));
         }
         $totalPausedDays = $accumulatedPausedDays + $activePauseDays;
 
         // Effective due date shifts forward by totalPausedDays
         $effectiveTargetSpan = $targetDays + $totalPausedDays;
-        $dueAt = $this->calendarService->addDays($startedAt, $effectiveTargetSpan, $dayType, $holidayMap);
+        $dueAt = $this->calendarService->addDays($startedAt, $effectiveTargetSpan, $dayType, $holidayMap, $workingDays);
 
         $endPoint = $completedAt ?: ($pausedSince ?: $now);
-        $grossDaysToEnd = max(0, $this->calendarService->countDaysBetween($startedAt, $endPoint, $dayType, $holidayMap));
+        $grossDaysToEnd = max(0, $this->calendarService->countDaysBetween($startedAt, $endPoint, $dayType, $holidayMap, $workingDays));
         $netDays = max(0, $grossDaysToEnd - $accumulatedPausedDays);
         $currentDayNumber = $completedAt ? $netDays : $netDays + 1;
 
@@ -164,7 +166,7 @@ class PrioritySlaService
         }
 
         // Active unpaused stage: compare current date against dueAt
-        $remainingDays = $this->calendarService->countDaysBetween($now, $dueAt, $dayType, $holidayMap);
+        $remainingDays = $this->calendarService->countDaysBetween($now, $dueAt, $dayType, $holidayMap, $workingDays);
         $todayDate = date('Y-m-d', strtotime($now));
         $dueDate = date('Y-m-d', strtotime($dueAt));
 
@@ -226,8 +228,8 @@ class PrioritySlaService
 
     /**
      * Return locale key for Public Author Portal status badge.
-     * Strictly maps overdue to 'Past Target' ('Melewati target') and approaching to 'Needs Attention' ('Perlu perhatian'),
-     * NEVER exposing 'Overdue' or 'Terlambat' on the Author page.
+     * Strictly maps overdue to 'Past Target' and approaching to 'Needs Attention',
+     * never exposing 'Overdue' or 'Delayed' terminology on the Author page.
      *
      * @param string $slaStatus
      * @return string Locale key

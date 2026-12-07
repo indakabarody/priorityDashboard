@@ -391,6 +391,15 @@ class PriorityQrCodeGenerator {
 		$this->drawFormatBits($matrix, $ecIndicator, 0);
 	}
 
+	/**
+	 * Draw a 7x7 QR finder pattern and its separator centered at ($centerCol, $centerRow).
+	 *
+	 * @param array $matrix
+	 * @param array $isFunction
+	 * @param int $centerCol
+	 * @param int $centerRow
+	 * @return void
+	 */
 	protected function drawFinderPattern(&$matrix, &$isFunction, $centerCol, $centerRow) {
 		$dim = count($matrix);
 		for ($dy = -4; $dy <= 4; $dy++) {
@@ -406,6 +415,15 @@ class PriorityQrCodeGenerator {
 		}
 	}
 
+	/**
+	 * Draw a 5x5 QR alignment pattern centered at ($centerCol, $centerRow).
+	 *
+	 * @param array $matrix
+	 * @param array $isFunction
+	 * @param int $centerCol
+	 * @param int $centerRow
+	 * @return void
+	 */
 	protected function drawAlignmentPattern(&$matrix, &$isFunction, $centerCol, $centerRow) {
 		for ($dy = -2; $dy <= 2; $dy++) {
 			for ($dx = -2; $dx <= 2; $dx++) {
@@ -416,11 +434,29 @@ class PriorityQrCodeGenerator {
 		}
 	}
 
+	/**
+	 * Set a function module bit and mark it as reserved from data masking.
+	 *
+	 * @param array $matrix
+	 * @param array $isFunction
+	 * @param int $row
+	 * @param int $col
+	 * @param int $bit
+	 * @return void
+	 */
 	protected function setFunctionModule(&$matrix, &$isFunction, $row, $col, $bit) {
 		$matrix[$row][$col] = $bit ? 1 : 0;
 		$isFunction[$row][$col] = true;
 	}
 
+	/**
+	 * Draw the 15-bit error correction level and mask pattern format information.
+	 *
+	 * @param array $matrix
+	 * @param int $ecIndicator
+	 * @param int $mask
+	 * @return void
+	 */
 	protected function drawFormatBits(&$matrix, $ecIndicator, $mask) {
 		$dim = count($matrix);
 		$data = ($ecIndicator << 3) | $mask;
@@ -616,6 +652,13 @@ class PriorityQrCodeGenerator {
 			. $this->buildPngChunk('IEND', '');
 	}
 
+	/**
+	 * Build a binary PNG chunk with length prefix, 4-byte type, data payload, and CRC-32 checksum.
+	 *
+	 * @param string $type
+	 * @param string $data
+	 * @return string
+	 */
 	protected function buildPngChunk($type, $data) {
 		return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
 	}

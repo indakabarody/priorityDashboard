@@ -38,7 +38,7 @@ class PriorityComplianceReportService
      * Compliance calculation formulas:
      * - Net duration = stage total duration minus author revision pause (in working/configured days).
      * - Article is compliant iff every evaluated SLA stage completed or is running within target.
-     *   Stages marked 'not_evaluated' ('Tidak dinilai') and non-SLA stages (copyediting/production) are excluded.
+     *   Stages marked 'not_evaluated' and non-SLA stages (copyediting/production) are excluded.
      * - Journal compliance rate = compliant Priority articles / total Priority articles in period.
      * - Report period follows Priority enrollment date (enrolled_at).
      *
@@ -92,7 +92,7 @@ class PriorityComplianceReportService
                 $status = $stageItem['slaStatus'];
                 $articlePauseDays += (int) $stageItem['pausedDays'];
 
-                // Exclude non-SLA stages, future pending stages, and 'not_evaluated' stages ()
+                // Exclude non-SLA stages, future pending stages, and 'not_evaluated' stages
                 if (!$stageItem['hasSla'] || $status === PriorityConstants::SLA_STATUS_NOT_EVALUATED || $status === PriorityConstants::SLA_STATUS_PENDING || $status === PriorityConstants::SLA_STATUS_FOLLOWING_PLOT) {
                     continue;
                 }

@@ -256,6 +256,46 @@ class PriorityDashboardPlugin extends GenericPlugin
     }
 
     /**
+     * Get configured working days (ISO-8601: 1=Mon .. 7=Sun) for a journal.
+     * Defaults to Monday-Friday ([1, 2, 3, 4, 5]).
+     *
+     * @param int $contextId
+     * @return int[]
+     */
+    public function getWorkingDays($contextId)
+    {
+        $raw = $this->getSetting((int) $contextId, 'workingDays');
+        return $this->parseWorkingDaysSetting($raw);
+    }
+
+    /**
+     * Parse and validate a working-days setting value (array or comma-separated string).
+     *
+     * @param mixed $raw
+     * @return int[]
+     */
+    public function parseWorkingDaysSetting($raw)
+    {
+        $days = [];
+        if (is_array($raw)) {
+            $items = $raw;
+        } elseif (is_string($raw) && trim($raw) !== '') {
+            $items = explode(',', $raw);
+        } else {
+            return PriorityConstants::DEFAULT_WORKING_DAYS;
+        }
+
+        foreach ($items as $item) {
+            $d = (int) trim((string) $item);
+            if ($d >= 1 && $d <= 7 && !in_array($d, $days, true)) {
+                $days[] = $d;
+            }
+        }
+        sort($days);
+        return !empty($days) ? $days : PriorityConstants::DEFAULT_WORKING_DAYS;
+    }
+
+    /**
      * @copydoc Plugin::getActions()
      */
     public function getActions($request, $actionArgs)

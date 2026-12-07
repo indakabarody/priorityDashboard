@@ -49,6 +49,7 @@ class PriorityDashboardSettingsForm extends Form
         $this->setData('reviewRoundNextDays', $configs[PriorityConstants::SLA_KEY_REVIEW_ROUND_NEXT]['targetDays']);
         $this->setData('approachingThresholdDays', $this->plugin->getApproachingThresholdDays($contextId));
         $this->setData('supportContact', $this->plugin->getSupportContact($contextId));
+        $this->setData('workingDays', $this->plugin->getWorkingDays($contextId));
 
         parent::initData();
     }
@@ -58,7 +59,7 @@ class PriorityDashboardSettingsForm extends Form
      */
     public function readInputData()
     {
-        $this->readUserVars(['initialMinDays', 'initialTargetDays', 'initialDayType', 'reviewRound1Days', 'reviewRoundNextDays', 'approachingThresholdDays', 'supportContact']);
+        $this->readUserVars(['initialMinDays', 'initialTargetDays', 'initialDayType', 'reviewRound1Days', 'reviewRoundNextDays', 'approachingThresholdDays', 'supportContact', 'workingDays']);
         parent::readInputData();
     }
 
@@ -73,6 +74,15 @@ class PriorityDashboardSettingsForm extends Form
             'dayTypeOptions' => [
                 PriorityConstants::DAY_TYPE_WORKING => __('plugins.generic.priorityDashboard.unit.workingDays'),
                 PriorityConstants::DAY_TYPE_CALENDAR => __('plugins.generic.priorityDashboard.unit.calendarDays'),
+            ],
+            'weekdayOptions' => [
+                1 => __('plugins.generic.priorityDashboard.weekday.1'),
+                2 => __('plugins.generic.priorityDashboard.weekday.2'),
+                3 => __('plugins.generic.priorityDashboard.weekday.3'),
+                4 => __('plugins.generic.priorityDashboard.weekday.4'),
+                5 => __('plugins.generic.priorityDashboard.weekday.5'),
+                6 => __('plugins.generic.priorityDashboard.weekday.6'),
+                7 => __('plugins.generic.priorityDashboard.weekday.7'),
             ],
         ]);
         return parent::fetch($request, $template, $display);
@@ -101,6 +111,8 @@ class PriorityDashboardSettingsForm extends Form
 
         $this->plugin->updateSetting($contextId, 'approachingThresholdDays', $threshold, 'int');
         $this->plugin->updateSetting($contextId, 'supportContact', trim((string) $this->getData('supportContact')), 'string');
+        $workingDays = $this->plugin->parseWorkingDaysSetting($this->getData('workingDays'));
+        $this->plugin->updateSetting($contextId, 'workingDays', implode(',', $workingDays), 'string');
 
         import('classes.notification.NotificationManager');
         $notificationMgr = new NotificationManager();

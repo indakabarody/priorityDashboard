@@ -64,4 +64,5 @@ class PriorityConstants
     const DEFAULT_ACCESS_LOG_RETENTION_MONTHS = 12;
     const DEFAULT_RATE_LIMIT_MAX_ATTEMPTS = 5;
     const DEFAULT_RATE_LIMIT_WINDOW_MINUTES = 15;
+    const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5]; // ISO-8601: 1 (Monday) .. 7 (Sunday)
 }

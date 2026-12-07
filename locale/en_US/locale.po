@@ -769,3 +769,30 @@ msgstr "No journals currently have the Priority Dashboard plugin enabled."
 
 msgid "plugins.generic.priorityDashboard.task.completedSummary"
 msgstr "Sent {$digestsSent} daily digest(s), logged {$remindersLogged} reminder(s), and purged {$purgedRows} expired access log(s)."
+
+msgid "plugins.generic.priorityDashboard.settings.workingDays"
+msgstr "Working Days"
+
+msgid "plugins.generic.priorityDashboard.settings.workingDaysDesc"
+msgstr "Select active editorial working days for SLA calculations and reminder digests (default: Monday–Friday). At least one day must be selected."
+
+msgid "plugins.generic.priorityDashboard.weekday.1"
+msgstr "Monday"
+
+msgid "plugins.generic.priorityDashboard.weekday.2"
+msgstr "Tuesday"
+
+msgid "plugins.generic.priorityDashboard.weekday.3"
+msgstr "Wednesday"
+
+msgid "plugins.generic.priorityDashboard.weekday.4"
+msgstr "Thursday"
+
+msgid "plugins.generic.priorityDashboard.weekday.5"
+msgstr "Friday"
+
+msgid "plugins.generic.priorityDashboard.weekday.6"
+msgstr "Saturday"
+
+msgid "plugins.generic.priorityDashboard.weekday.7"
+msgstr "Sunday"

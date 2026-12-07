@@ -74,6 +74,13 @@ class PriorityCsvExportService
         return $csv;
     }
 
+    /**
+     * Translate a locale key using OJS localization when available.
+     *
+     * @param string $key
+     * @param array $params
+     * @return string
+     */
     protected function t($key, $params = [])
     {
         if (function_exists('__')) {

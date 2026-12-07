@@ -74,6 +74,18 @@
 				<input type="number" min="0" name="approachingThresholdDays" value="{$approachingThreshold|escape}">
 			</div>
 			<div class="pd-field pd-field-full">
+				<label>{translate key="plugins.generic.priorityDashboard.settings.workingDays"}</label>
+				<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;">
+					{foreach from=$weekdayOptions key="dayNum" item="dayLabel"}
+						<label style="display:inline-flex;align-items:center;gap:6px;font-weight:normal;cursor:pointer;">
+							<input type="checkbox" name="workingDays[]" value="{$dayNum|escape}" {if in_array($dayNum, $workingDays)}checked{/if}>
+							<span>{$dayLabel|escape}</span>
+						</label>
+					{/foreach}
+				</div>
+				<small style="color:#64748b;display:block;margin-top:4px;">{translate key="plugins.generic.priorityDashboard.settings.workingDaysDesc"}</small>
+			</div>
+			<div class="pd-field pd-field-full">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.supportContact"}</label>
 				<input type="text" name="supportContact" value="{$supportContact|escape}" placeholder="https://wa.me/... / cs@journal.org">
 			</div>
