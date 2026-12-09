@@ -22,7 +22,7 @@
 			<a class="pd-btn pd-btn-outline" href="{url page="priorityDashboard" op="administration"}">
 				{translate key="plugins.generic.priorityDashboard.nav.administration"}
 			</a>
-			<a class="pd-btn pd-btn-outline" href="{url page="priorityDashboard" op="exportCsv" type="articles" journalId=$filterJournalId}">
+			<a class="pd-btn pd-btn-outline" href="{url page="priorityDashboard" op="exportCsv" type="articles" journalId=$filterJournalId stage=$filterStage slaStatus=$filterStatus}">
 				{translate key="plugins.generic.priorityDashboard.action.exportExcelCsv"}
 			</a>
 			<button type="button" class="pd-btn pd-btn-primary" data-pd-toggle="pd-enroll-panel">
@@ -76,7 +76,7 @@
 			</div>
 			<div class="pd-field">
 				<label for="pd-submission-id">{translate key="plugins.generic.priorityDashboard.field.submissionId"} *</label>
-				<input id="pd-submission-id" type="number" min="1" name="submissionId" required placeholder="2041">
+				<input id="pd-submission-id" type="number" min="1" name="submissionId" required placeholder="{translate key="plugins.generic.priorityDashboard.field.submissionIdPlaceholder"}">
 			</div>
 			<div class="pd-field pd-field-full">
 				<label for="pd-internal-note">{translate key="plugins.generic.priorityDashboard.field.internalNote"}</label>
@@ -189,8 +189,6 @@
 				</tr>
 			</thead>
 			<tbody>
-				{foreachelse}
-				{/foreachelse}
 				{if $articleRows|@count == 0}
 					<tr>
 						<td colspan="7" class="pd-empty-cell">{translate key="plugins.generic.priorityDashboard.table.empty"}</td>

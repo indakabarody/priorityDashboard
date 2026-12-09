@@ -63,6 +63,14 @@
 						{/if}
 					</div>
 				</section>
+			{elseif $isDeclined}
+				<section class="ap-highlight ap-highlight-neutral">
+					<div class="ap-highlight-left">
+						<div class="ap-highlight-eyebrow">{$currentBannerTitle|escape}</div>
+						<div class="ap-highlight-title">{translate key="plugins.generic.priorityDashboard.authorStatus.declined"}</div>
+						<div class="ap-highlight-sub">{translate key="plugins.generic.priorityDashboard.author.decisionCompletedDesc"}</div>
+					</div>
+				</section>
 			{else}
 				<section class="ap-highlight ap-highlight-info">
 					<div class="ap-highlight-left">
@@ -86,9 +94,9 @@
 						<div class="ap-highlight-right">
 							<div class="ap-highlight-eyebrow">{translate key="plugins.generic.priorityDashboard.table.dueDate"}</div>
 							<div class="ap-highlight-due">{$currentDueFormatted|escape}</div>
-							{if $currentStage.targetDays > 0}
+							{if $currentDayOfTargetText}
 								<div class="ap-highlight-sub">
-									{translate key="plugins.generic.priorityDashboard.author.dayOfTarget" current=$currentStage.currentDayNumber target=$currentStage.targetDays}
+									{$currentDayOfTargetText|escape}
 								</div>
 							{/if}
 						</div>
@@ -204,7 +212,7 @@
 					<ul class="ap-log-list">
 						{foreach from=$activityLogs item="logItem"}
 							<li>
-								<span class="ap-log-time">{$logItem.occurredAt|date_format:"%d %b %Y %H:%M"|escape}</span>
+								<span class="ap-log-time">{$logItem.occurredAtFormatted|escape}</span>
 								<span class="ap-log-msg">{$logItem.translatedMessage|escape}</span>
 							</li>
 						{/foreach}

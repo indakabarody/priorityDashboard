@@ -588,7 +588,7 @@ msgid "plugins.generic.priorityDashboard.author.issueAssigned"
 msgstr "Scheduled in Issue: {$issue}"
 
 msgid "plugins.generic.priorityDashboard.author.dayOfTarget"
-msgstr "Day {$current} of {$target} working days"
+msgstr "Day {$current} of {$target} {$unit}"
 
 msgid "plugins.generic.priorityDashboard.author.dayNumber"
 msgstr "Day {$current}"
@@ -753,10 +753,13 @@ msgid "plugins.generic.priorityDashboard.csv.complianceRate"
 msgstr "Compliance Rate"
 
 msgid "plugins.generic.priorityDashboard.csv.targetDays"
-msgstr "Target SLA (Working Days)"
+msgstr "Target SLA"
 
 msgid "plugins.generic.priorityDashboard.csv.netRealizationDays"
-msgstr "Net Realization (Working Days)"
+msgstr "Net Realization"
+
+msgid "plugins.generic.priorityDashboard.csv.dayType"
+msgstr "Day Basis"
 
 msgid "plugins.generic.priorityDashboard.csv.authorPauseDays"
 msgstr "Author Revision Pause (Days)"
@@ -796,3 +799,66 @@ msgstr "Saturday"
 
 msgid "plugins.generic.priorityDashboard.weekday.7"
 msgstr "Sunday"
+
+msgid "plugins.generic.priorityDashboard.field.submissionIdPlaceholder"
+msgstr "e.g. 2041"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContactPlaceholder"
+msgstr "https://wa.me/... or cs@journal.org"
+
+msgid "plugins.generic.priorityDashboard.admin.slaReadOnlyHint"
+msgstr "Per-journal SLA parameters are managed by the OJS Site Administrator (read-only view)."
+
+msgid "plugins.generic.priorityDashboard.admin.userFallback"
+msgstr "User #{$id}"
+
+msgid "plugins.generic.priorityDashboard.author.decisionCompletedDesc"
+msgstr "The editorial decision for this manuscript has been finalized. This archive link remains accessible for 3 months."
+
+msgid "plugins.generic.priorityDashboard.issue.volume"
+msgstr "Vol. {$volume}"
+
+msgid "plugins.generic.priorityDashboard.issue.number"
+msgstr "No. {$number}"
+
+msgid "plugins.generic.priorityDashboard.error.qrPayloadTooLong"
+msgstr "QR payload exceeds maximum supported length (271 bytes)."
+
+msgid "plugins.generic.priorityDashboard.error.qrEncodingFailed"
+msgstr "QR codeword interleaving length mismatch."
+
+msgid "plugins.generic.priorityDashboard.monthShort.1"
+msgstr "Jan"
+
+msgid "plugins.generic.priorityDashboard.monthShort.2"
+msgstr "Feb"
+
+msgid "plugins.generic.priorityDashboard.monthShort.3"
+msgstr "Mar"
+
+msgid "plugins.generic.priorityDashboard.monthShort.4"
+msgstr "Apr"
+
+msgid "plugins.generic.priorityDashboard.monthShort.5"
+msgstr "May"
+
+msgid "plugins.generic.priorityDashboard.monthShort.6"
+msgstr "Jun"
+
+msgid "plugins.generic.priorityDashboard.monthShort.7"
+msgstr "Jul"
+
+msgid "plugins.generic.priorityDashboard.monthShort.8"
+msgstr "Aug"
+
+msgid "plugins.generic.priorityDashboard.monthShort.9"
+msgstr "Sep"
+
+msgid "plugins.generic.priorityDashboard.monthShort.10"
+msgstr "Oct"
+
+msgid "plugins.generic.priorityDashboard.monthShort.11"
+msgstr "Nov"
+
+msgid "plugins.generic.priorityDashboard.monthShort.12"
+msgstr "Dec"

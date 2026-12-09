@@ -293,6 +293,21 @@
 	grid-column: 1 / -1;
 }
 
+.pd-weekday-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 0.25rem;
+}
+
+.pd-weekday-option {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	font-weight: 400 !important;
+	cursor: pointer;
+}
+
 .pd-table-wrap {
 	overflow-x: auto;
 }

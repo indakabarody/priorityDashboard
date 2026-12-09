@@ -1,6 +1,7 @@
 <?php
+
 /**
- * @file classes/services/PriorityWorkflowSynchronizer.inc.php
+ * @file plugins/generic/priorityDashboard/classes/services/PriorityWorkflowSynchronizer.inc.php
  *
  * Copyright (c) 2026 Indaka Barody
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
@@ -20,7 +21,6 @@ import('plugins.generic.priorityDashboard.classes.services.PrioritySlaService');
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 class PriorityWorkflowSynchronizer {
-
 	// OJS 3.3 workflow stage constants (defined safely if running outside full OJS bootstrap)
 	const OJS_STAGE_SUBMISSION = 1;
 	const OJS_STAGE_INTERNAL_REVIEW = 2;
@@ -50,6 +50,13 @@ class PriorityWorkflowSynchronizer {
 	const OJS_FILE_QUERY = 18;
 	const OJS_FILE_INTERNAL_REVIEW_REVISION = 20;
 
+	// OJS 3.3 role constants for distinguishing author vs editorial staff file uploads
+	const OJS_ROLE_SITE_ADMIN = 1;
+	const OJS_ROLE_MANAGER = 16;
+	const OJS_ROLE_SUB_EDITOR = 17;
+	const OJS_ROLE_ASSISTANT = 4097;
+	const OJS_ROLE_AUTHOR = 65536;
+
 	/** @var PriorityArticleDAO */
 	protected $articleDao;
 
@@ -73,6 +80,14 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Constructor.
+	 *
+	 * @param PriorityArticleDAO $articleDao
+	 * @param PriorityStageLogDAO $stageLogDao
+	 * @param PriorityActivityLogDAO $activityLogDao
+	 * @param PrioritySlaConfigDAO $slaConfigDao
+	 * @param PriorityHolidayDAO $holidayDao
+	 * @param PriorityCalendarService|null $calendarService
+	 * @param PrioritySlaService|null $slaService
 	 */
 	public function __construct(
 		$articleDao,
@@ -97,15 +112,12 @@ class PriorityWorkflowSynchronizer {
 	 * suitable for both the JM Dashboard and the Author Portal.
 	 *
 	 * @param PriorityArticle $priorityArticle
-	 * @param array $options Optional keys: now, locale, approachingThresholdDays
+	 * @param array $options Optional keys: now, locale, approachingThresholdDays, workingDays
 	 * @return array|null Null if underlying OJS submission no longer exists
 	 */
 	public function synchronize($priorityArticle, $options = []) {
 		$now = !empty($options['now']) ? $options['now'] : date('Y-m-d H:i:s');
 		$locale = !empty($options['locale']) ? $options['locale'] : $this->detectLocale();
-		$approachingThreshold = isset($options['approachingThresholdDays'])
-			? (int) $options['approachingThresholdDays']
-			: PriorityConstants::DEFAULT_APPROACHING_THRESHOLD_DAYS;
 
 		$submissionId = $priorityArticle->getSubmissionId();
 		$subRow = Capsule::table('submissions')->where('submission_id', $submissionId)->first();
@@ -114,11 +126,14 @@ class PriorityWorkflowSynchronizer {
 		}
 
 		$contextId = (int) $subRow->context_id;
+		$approachingThreshold = isset($options['approachingThresholdDays'])
+			? (int) $options['approachingThresholdDays']
+			: $this->slaConfigDao->getApproachingThresholdByContextId($contextId);
 		$slaConfigs = $this->slaConfigDao->getConfigByContextId($contextId);
 		$holidayMap = $this->holidayDao->getHolidayMap($contextId);
 		$workingDays = !empty($options['workingDays']) && is_array($options['workingDays'])
 			? $options['workingDays']
-			: $this->fetchWorkingDaysForContext($contextId);
+			: $this->slaConfigDao->getWorkingDaysByContextId($contextId);
 
 		$journalInfo = $this->fetchJournalInfo($contextId, $locale);
 		$pubInfo = $this->fetchPublicationAndCorrespondent($subRow, $locale);
@@ -131,7 +146,7 @@ class PriorityWorkflowSynchronizer {
 		$enrolledRound = $priorityArticle->getEnrolledRound();
 		$dateSubmitted = $subRow->date_submitted ?: $priorityArticle->getEnrolledAt();
 
-		// Record enrollment & manuscript submission events
+		// Record enrollment and manuscript submission events
 		if ($dateSubmitted) {
 			$this->activityLogDao->recordEvent(
 				$submissionId,
@@ -174,8 +189,14 @@ class PriorityWorkflowSynchronizer {
 		$initialCompletedAt = $initialExitDecision ? $initialExitDecision['dateDecided'] : null;
 		$initialManualTransition = false;
 
-		if (!$initialCompletedAt && ((int) $subRow->stage_id > self::OJS_STAGE_SUBMISSION || (int) $subRow->status === self::OJS_STATUS_PUBLISHED || (int) $subRow->status === self::OJS_STATUS_DECLINED)) {
-			// Moved stage without recorded submission-stage decision
+		if (
+			!$initialCompletedAt
+			&& (
+				(int) $subRow->stage_id > self::OJS_STAGE_SUBMISSION
+				|| (int) $subRow->status === self::OJS_STATUS_PUBLISHED
+				|| (int) $subRow->status === self::OJS_STATUS_DECLINED
+			)
+		) {
 			$initialManualTransition = true;
 			$initialCompletedAt = $this->inferFirstPostInitialTimestamp($reviewAssignments, $decisions, $subRow, $now);
 			$this->activityLogDao->recordEvent(
@@ -183,24 +204,37 @@ class PriorityWorkflowSynchronizer {
 				'manual_stage_transition',
 				'manual_exit_initial:' . $submissionId,
 				'plugins.generic.priorityDashboard.log.manualStageTransition',
-				['stage' => $this->translateStageName(PriorityConstants::STAGE_REVIEW, $locale)],
+				['stageKey' => PriorityConstants::STAGE_REVIEW],
 				$initialCompletedAt
 			);
 		}
 
-		// Auto-resume Turnitin wait if author uploaded a new file during Initial Screening wait
+		// Auto-resume Turnitin wait when an author uploads a revision file during Initial Screening wait
 		if ($priorityArticle->getIsTurnitinWaiting() && !$initialCompletedAt) {
 			$waitingSince = $priorityArticle->getTurnitinWaitingSince();
-			$uploadedAfterWait = $this->findAuthorFileAfter($submissionFiles, $waitingSince, [
-				self::OJS_FILE_SUBMISSION,
-				self::OJS_FILE_QUERY,
-				self::OJS_FILE_REVIEW_REVISION,
-			]);
+			$uploadedAfterWait = $this->findAuthorFileAfter(
+				$submissionFiles,
+				$waitingSince,
+				[
+					self::OJS_FILE_SUBMISSION,
+					self::OJS_FILE_QUERY,
+					self::OJS_FILE_REVIEW_REVISION,
+				],
+				null,
+				$submissionId,
+				$contextId
+			);
 			if ($uploadedAfterWait) {
-				$this->resumeTurnitinWait($priorityArticle, $uploadedAfterWait['updatedAt'], $slaConfigs, $holidayMap, null, $workingDays);
+				$this->resumeTurnitinWait(
+					$priorityArticle,
+					$uploadedAfterWait['updatedAt'],
+					$slaConfigs,
+					$holidayMap,
+					null,
+					$workingDays
+				);
 			}
 		} elseif ($priorityArticle->getIsTurnitinWaiting() && $initialCompletedAt) {
-			// Initial screening completed, clear Turnitin waiting flag
 			$priorityArticle->setIsTurnitinWaiting(false);
 			$priorityArticle->setTurnitinWaitingSince(null);
 			$priorityArticle->setTurnitinRevisionReceivedAt(null);
@@ -209,7 +243,6 @@ class PriorityWorkflowSynchronizer {
 
 		$existingInitialLog = $this->stageLogDao->getByStageAndRound($submissionId, PriorityConstants::STAGE_INITIAL_SCREENING, 0, 0);
 		$initialAccumulatedPaused = $existingInitialLog ? $existingInitialLog->getPausedDays() : 0;
-		// Preserve completed Turnitin pause days only when still in initial or already stored
 		$initialPausedSince = (!$initialCompletedAt && $priorityArticle->getIsTurnitinWaiting())
 			? $priorityArticle->getTurnitinWaitingSince()
 			: null;
@@ -259,7 +292,7 @@ class PriorityWorkflowSynchronizer {
 
 		// 3. Review Rounds & Post-Revision Checks
 		$reviewRoundSummaries = [];
-		$activeWaitingForAuthorSince = ($initialPausedSince) ? $initialPausedSince : null;
+		$activeWaitingForAuthorSince = $initialPausedSince ? $initialPausedSince : null;
 		$activeReviewProgress = null;
 
 		$inOrPastReview = (
@@ -283,7 +316,10 @@ class PriorityWorkflowSynchronizer {
 
 				$roundNotEvaluated = (
 					$enrolledStageId > self::OJS_STAGE_EXTERNAL_REVIEW
-					|| (($enrolledStageId === self::OJS_STAGE_EXTERNAL_REVIEW || $enrolledStageId === self::OJS_STAGE_INTERNAL_REVIEW) && $roundNum < $enrolledRound)
+					|| (
+						($enrolledStageId === self::OJS_STAGE_EXTERNAL_REVIEW || $enrolledStageId === self::OJS_STAGE_INTERNAL_REVIEW)
+						&& $roundNum < $enrolledRound
+					)
 				);
 
 				$roundCfg = ($roundNum === 1)
@@ -298,14 +334,29 @@ class PriorityWorkflowSynchronizer {
 					$this->recordDecisionActivity($submissionId, $dec);
 				}
 
-				// Determine Round start date:
-				// Round 1: Send to Review decision & first reviewer assigned; Round 2+: author revision received / round opened
-				$roundStartAt = $this->determineRoundStartDate($roundNum, $roundStats, $decisions, $submissionFiles, $initialCompletedAt, $dateSubmitted);
+				$roundStartAt = $this->determineRoundStartDate(
+					$roundNum,
+					$roundStats,
+					$decisions,
+					$submissionFiles,
+					$initialCompletedAt,
+					$dateSubmitted,
+					$submissionId,
+					$contextId
+				);
 				$firstRoundDecision = !empty($roundDecisions) ? $roundDecisions[0] : null;
 				$roundCompletedAt = $firstRoundDecision ? $firstRoundDecision['dateDecided'] : null;
 				$roundManual = false;
 
-				if (!$roundCompletedAt && ($nextRoundExists || (int) $subRow->stage_id >= self::OJS_STAGE_EDITING || (int) $subRow->status === self::OJS_STATUS_DECLINED || (int) $subRow->status === self::OJS_STATUS_PUBLISHED)) {
+				if (
+					!$roundCompletedAt
+					&& (
+						$nextRoundExists
+						|| (int) $subRow->stage_id >= self::OJS_STAGE_EDITING
+						|| (int) $subRow->status === self::OJS_STATUS_DECLINED
+						|| (int) $subRow->status === self::OJS_STATUS_PUBLISHED
+					)
+				) {
 					$roundManual = true;
 					$roundCompletedAt = $this->inferRoundManualEndDate($decisions, $subRow, $roundStartAt, $now);
 				}
@@ -365,6 +416,7 @@ class PriorityWorkflowSynchronizer {
 				// Process revision decisions within this round (Pending Revisions / Resubmit for Review)
 				$revisionCycles = $this->processRoundRevisionDecisions(
 					$submissionId,
+					$contextId,
 					$roundNum,
 					$roundDecisions,
 					$submissionFiles,
@@ -388,20 +440,17 @@ class PriorityWorkflowSynchronizer {
 					}
 				}
 
+				$lastCycle = !empty($revisionCycles) ? end($revisionCycles) : null;
 				$reviewRoundSummaries[] = [
 					'round' => $roundNum,
 					'startedAt' => $roundStartAt,
-					'completedAt' => !empty($revisionCycles)
-						? end($revisionCycles)['stageLog']->getCompletedAt()
-						: $roundCompletedAt,
+					'completedAt' => $lastCycle ? $lastCycle['stageLog']->getCompletedAt() : $roundCompletedAt,
 					'netDays' => $roundNetTotal,
 					'pausedDays' => $roundAuthorPauseTotal,
 					'dayType' => $roundCfg['dayType'],
 					'assignedReviews' => $roundStats['assignedCount'],
 					'completedReviews' => $roundStats['completedCount'],
-					'slaStatus' => !empty($revisionCycles)
-						? end($revisionCycles)['eval']['slaStatus']
-						: $roundEval['slaStatus'],
+					'slaStatus' => $lastCycle ? $lastCycle['eval']['slaStatus'] : $roundEval['slaStatus'],
 				];
 			}
 		}
@@ -431,7 +480,7 @@ class PriorityWorkflowSynchronizer {
 					'manual_stage_transition',
 					'manual_enter_copyedit:' . $submissionId,
 					'plugins.generic.priorityDashboard.log.manualStageTransition',
-					['stage' => $this->translateStageName(PriorityConstants::STAGE_COPYEDITING, $locale)],
+					['stageKey' => PriorityConstants::STAGE_COPYEDITING],
 					$copyStartedAt
 				);
 			}
@@ -443,6 +492,7 @@ class PriorityWorkflowSynchronizer {
 				'hasSla' => $copyCfg['hasSla'],
 				'isNotEvaluated' => ($enrolledStageId > self::OJS_STAGE_EDITING),
 				'holidayMap' => $holidayMap,
+				'workingDays' => $workingDays,
 				'now' => $now,
 			]);
 			$copyLog = $this->persistStageLog(
@@ -492,7 +542,7 @@ class PriorityWorkflowSynchronizer {
 					'manual_stage_transition',
 					'manual_enter_production:' . $submissionId,
 					'plugins.generic.priorityDashboard.log.manualStageTransition',
-					['stage' => $this->translateStageName(PriorityConstants::STAGE_PRODUCTION, $locale)],
+					['stageKey' => PriorityConstants::STAGE_PRODUCTION],
 					$prodStartedAt
 				);
 			}
@@ -504,6 +554,7 @@ class PriorityWorkflowSynchronizer {
 				'hasSla' => $prodCfg['hasSla'],
 				'isNotEvaluated' => false,
 				'holidayMap' => $holidayMap,
+				'workingDays' => $workingDays,
 				'now' => $now,
 			]);
 			$prodLog = $this->persistStageLog(
@@ -525,7 +576,10 @@ class PriorityWorkflowSynchronizer {
 				$prodLog,
 				$prodEval,
 				$prodCfg,
-				((int) $subRow->stage_id === self::OJS_STAGE_PRODUCTION && ((int) $subRow->status === self::OJS_STATUS_QUEUED || (int) $subRow->status === self::OJS_STATUS_SCHEDULED)),
+				(
+					(int) $subRow->stage_id === self::OJS_STAGE_PRODUCTION
+					&& ((int) $subRow->status === self::OJS_STATUS_QUEUED || (int) $subRow->status === self::OJS_STATUS_SCHEDULED)
+				),
 				null
 			);
 		} else {
@@ -533,7 +587,12 @@ class PriorityWorkflowSynchronizer {
 		}
 
 		// Issue plotting check (only expose issue once accepted and assigned to an issue)
-		$isAcceptedOrLater = ($acceptDecision !== null || (int) $subRow->stage_id >= self::OJS_STAGE_EDITING || (int) $subRow->status === self::OJS_STATUS_PUBLISHED || (int) $subRow->status === self::OJS_STATUS_SCHEDULED);
+		$isAcceptedOrLater = (
+			$acceptDecision !== null
+			|| (int) $subRow->stage_id >= self::OJS_STAGE_EDITING
+			|| (int) $subRow->status === self::OJS_STATUS_PUBLISHED
+			|| (int) $subRow->status === self::OJS_STATUS_SCHEDULED
+		);
 		$plottedIssueLabel = ($isAcceptedOrLater && !empty($pubInfo['issueLabel'])) ? $pubInfo['issueLabel'] : null;
 		if ($plottedIssueLabel && !empty($pubInfo['issueId'])) {
 			$this->activityLogDao->recordEvent(
@@ -582,17 +641,16 @@ class PriorityWorkflowSynchronizer {
 				$this->articleDao->updateObject($priorityArticle);
 			}
 		} elseif ($priorityArticle->getCompletedAt()) {
-			// Article was unpublished or restored to active workflow
 			$priorityArticle->setCompletedAt(null);
 			$this->articleDao->updateObject($priorityArticle);
 		}
 
 		$this->stageLogDao->pruneExceptIds($submissionId, $keptStageLogIds);
 
-		// Determine current active timeline item & Turnitin 3-day reminder status
-		$currentTimelineItem = $this->resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined);
+		// Determine current active timeline item and Turnitin 3-working-day reminder status
+		$currentTimelineItem = $this->resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined, (int) $subRow->stage_id);
 		$turnitinRecheckInfo = $this->evaluateTurnitinRecheck($priorityArticle, $subRow, $holidayMap, $now, $workingDays);
-		$activityLogs = $this->formatActivityLogs($this->activityLogDao->getBySubmissionId($submissionId));
+		$activityLogs = $this->formatActivityLogs($this->activityLogDao->getBySubmissionId($submissionId), $locale);
 		$stepper = $this->buildStepper($subRow, $inOrPastReview, $inOrPastCopyediting, $inOrPastProduction, $isPublished, $isDeclined);
 
 		return [
@@ -661,13 +719,21 @@ class PriorityWorkflowSynchronizer {
 		$timestamp = $now ?: date('Y-m-d H:i:s');
 		$slaConfigs = $this->slaConfigDao->getConfigByContextId($priorityArticle->getContextId());
 		$holidayMap = $this->holidayDao->getHolidayMap($priorityArticle->getContextId());
+		$workingDays = $this->slaConfigDao->getWorkingDaysByContextId($priorityArticle->getContextId());
 
-		$workingDays = $this->fetchWorkingDaysForContext($priorityArticle->getContextId());
 		$this->resumeTurnitinWait($priorityArticle, $timestamp, $slaConfigs, $holidayMap, $actorUserId, $workingDays);
 	}
 
 	/**
 	 * Internal helper to finalize Turnitin pause interval and start the 3-working-day Turnitin re-check cycle.
+	 *
+	 * @param PriorityArticle $priorityArticle
+	 * @param string $receivedAt
+	 * @param array $slaConfigs
+	 * @param array $holidayMap
+	 * @param int|null $actorUserId
+	 * @param int[]|null $workingDays
+	 * @return void
 	 */
 	protected function resumeTurnitinWait($priorityArticle, $receivedAt, $slaConfigs, $holidayMap, $actorUserId = null, $workingDays = null) {
 		$submissionId = $priorityArticle->getSubmissionId();
@@ -729,6 +795,9 @@ class PriorityWorkflowSynchronizer {
 			return [
 				'isDue' => false,
 				'daysSinceRevision' => 0,
+				'intervalDays' => PriorityConstants::DEFAULT_TURNITIN_RECHECK_DAYS,
+				'cycleIndex' => 0,
+				'cycleMilestoneDate' => null,
 				'revisionReceivedAt' => null,
 			];
 		}
@@ -742,21 +811,35 @@ class PriorityWorkflowSynchronizer {
 		));
 
 		$interval = PriorityConstants::DEFAULT_TURNITIN_RECHECK_DAYS;
-		$isDue = ($daysElapsed >= $interval && ($daysElapsed % $interval === 0 || $daysElapsed >= $interval));
+		$cycleIndex = intdiv($daysElapsed, $interval);
+		$isDue = ($cycleIndex >= 1);
+		$cycleMilestoneDate = null;
+		if ($isDue) {
+			$milestoneDateTime = $this->calendarService->addDays(
+				$receivedAt,
+				$cycleIndex * $interval,
+				PriorityConstants::DAY_TYPE_WORKING,
+				$holidayMap,
+				$workingDays
+			);
+			$cycleMilestoneDate = date('Y-m-d', strtotime($milestoneDateTime));
+		}
 
 		return [
 			'isDue' => $isDue,
 			'daysSinceRevision' => $daysElapsed,
 			'intervalDays' => $interval,
-			'cycleIndex' => intdiv($daysElapsed, $interval),
+			'cycleIndex' => $cycleIndex,
+			'cycleMilestoneDate' => $cycleMilestoneDate,
 			'revisionReceivedAt' => $receivedAt,
 		];
 	}
 
 	/**
-	 * Process revision requests & post-revision verification sub-rounds within a review round.
+	 * Process revision requests and post-revision verification sub-rounds within a review round.
 	 *
 	 * @param int $submissionId
+	 * @param int $contextId
 	 * @param int $roundNum
 	 * @param array $roundDecisions
 	 * @param array $submissionFiles
@@ -772,6 +855,7 @@ class PriorityWorkflowSynchronizer {
 	 */
 	protected function processRoundRevisionDecisions(
 		$submissionId,
+		$contextId,
 		$roundNum,
 		$roundDecisions,
 		$submissionFiles,
@@ -800,7 +884,9 @@ class PriorityWorkflowSynchronizer {
 				$submissionFiles,
 				$dec['dateDecided'],
 				[self::OJS_FILE_REVIEW_REVISION, self::OJS_FILE_INTERNAL_REVIEW_REVISION],
-				$windowEnd
+				$windowEnd,
+				$submissionId,
+				$contextId
 			);
 
 			if ($revisionFile) {
@@ -821,8 +907,6 @@ class PriorityWorkflowSynchronizer {
 					$workingDays
 				));
 
-				// If a new review_round row (R+1) was opened for Resubmit, R+1 handles the 3-day SLA;
-				// still record author pause if no sub-round is needed, or if staying in same round, track 3-day verification sub-round
 				if (!$nextRoundExists || $nextDecisionInSameRound) {
 					$subRoundIndex++;
 					$subCompletedAt = $nextDecisionInSameRound
@@ -831,8 +915,6 @@ class PriorityWorkflowSynchronizer {
 							? ($subRow->last_modified ?: $now)
 							: null);
 
-					// Start from decision date with accumulatedPausedDays = pauseDays so netDays excludes author wait
-					// and dueAt = revisionUploadedAt + 3 working days
 					$eval = $this->slaService->evaluateStage([
 						'startedAt' => $revisionFile['updatedAt'],
 						'completedAt' => $subCompletedAt,
@@ -864,7 +946,11 @@ class PriorityWorkflowSynchronizer {
 						false
 					);
 
-					$isCurrent = (!$subCompletedAt && ((int) $subRow->stage_id === self::OJS_STAGE_EXTERNAL_REVIEW || (int) $subRow->stage_id === self::OJS_STAGE_INTERNAL_REVIEW) && (int) $subRow->status === self::OJS_STATUS_QUEUED);
+					$isCurrent = (
+						!$subCompletedAt
+						&& ((int) $subRow->stage_id === self::OJS_STAGE_EXTERNAL_REVIEW || (int) $subRow->stage_id === self::OJS_STAGE_INTERNAL_REVIEW)
+						&& (int) $subRow->status === self::OJS_STATUS_QUEUED
+					);
 					$cycles[] = [
 						'stageLog' => $stageLog,
 						'eval' => $eval,
@@ -872,7 +958,12 @@ class PriorityWorkflowSynchronizer {
 						'timelineItem' => $this->buildTimelineItem($stageLog, $eval, $nextRoundCfg, $isCurrent, null),
 					];
 				}
-			} elseif (!$nextDecisionInSameRound && !$nextRoundExists && ((int) $subRow->stage_id === self::OJS_STAGE_EXTERNAL_REVIEW || (int) $subRow->stage_id === self::OJS_STAGE_INTERNAL_REVIEW) && (int) $subRow->status === self::OJS_STATUS_QUEUED) {
+			} elseif (
+				!$nextDecisionInSameRound
+				&& !$nextRoundExists
+				&& ((int) $subRow->stage_id === self::OJS_STAGE_EXTERNAL_REVIEW || (int) $subRow->stage_id === self::OJS_STAGE_INTERNAL_REVIEW)
+				&& (int) $subRow->status === self::OJS_STATUS_QUEUED
+			) {
 				// Currently waiting for author to upload revisions; pause SLA clock
 				$subRoundIndex++;
 				$eval = $this->slaService->evaluateStage([
@@ -1059,7 +1150,7 @@ class PriorityWorkflowSynchronizer {
 	}
 
 	/**
-	 * Format Issue label (Vol, Number, Year, Title) when plotted to an issue.
+	 * Format Issue label (Vol, Number, Year, Title) when plotted to an issue using localized labels.
 	 *
 	 * @param int $issueId
 	 * @param string $locale
@@ -1077,10 +1168,10 @@ class PriorityWorkflowSynchronizer {
 
 		$parts = [];
 		if (!empty($issue->show_volume) && !empty($issue->volume)) {
-			$parts[] = 'Vol. ' . $issue->volume;
+			$parts[] = $this->translateSafe('plugins.generic.priorityDashboard.issue.volume', ['volume' => $issue->volume], $locale);
 		}
 		if (!empty($issue->show_number) && !empty($issue->number)) {
-			$parts[] = 'No. ' . $issue->number;
+			$parts[] = $this->translateSafe('plugins.generic.priorityDashboard.issue.number', ['number' => $issue->number], $locale);
 		}
 		if (!empty($issue->show_year) && !empty($issue->year)) {
 			$parts[] = '(' . $issue->year . ')';
@@ -1200,7 +1291,7 @@ class PriorityWorkflowSynchronizer {
 	}
 
 	/**
-	 * Fetch submission file timestamps for author revision detection.
+	 * Fetch submission file timestamps and uploader IDs for author revision detection.
 	 *
 	 * @param int $submissionId
 	 * @return array
@@ -1220,6 +1311,7 @@ class PriorityWorkflowSynchronizer {
 			$list[] = [
 				'submissionFileId' => (int) $r->submission_file_id,
 				'fileStage' => (int) $r->file_stage,
+				'uploaderUserId' => isset($r->uploader_user_id) && $r->uploader_user_id !== null ? (int) $r->uploader_user_id : null,
 				'createdAt' => $r->created_at ? date('Y-m-d H:i:s', strtotime($r->created_at)) : null,
 				'updatedAt' => $r->updated_at ? date('Y-m-d H:i:s', strtotime($r->updated_at)) : null,
 			];
@@ -1289,14 +1381,25 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Find the earliest author file upload after a given timestamp within allowed file stages.
+	 * When uploader_user_id is present, excludes uploads made solely by editorial staff
+	 * (such as JM uploading a Turnitin report into a discussion) so author SLA pauses are preserved.
 	 *
 	 * @param array $submissionFiles
 	 * @param string $afterDateTime
 	 * @param int[] $allowedFileStages
 	 * @param string|null $beforeDateTime
+	 * @param int|null $submissionId
+	 * @param int|null $contextId
 	 * @return array|null
 	 */
-	protected function findAuthorFileAfter($submissionFiles, $afterDateTime, $allowedFileStages, $beforeDateTime = null) {
+	protected function findAuthorFileAfter(
+		$submissionFiles,
+		$afterDateTime,
+		$allowedFileStages,
+		$beforeDateTime = null,
+		$submissionId = null,
+		$contextId = null
+	) {
 		if (!$afterDateTime) {
 			return null;
 		}
@@ -1309,10 +1412,68 @@ class PriorityWorkflowSynchronizer {
 			}
 			$fileTs = strtotime($f['updatedAt'] ?: $f['createdAt']);
 			if ($fileTs > $afterTs && ($beforeTs === null || $fileTs <= $beforeTs)) {
+				$uploaderId = $f['uploaderUserId'] ?? null;
+				if ($uploaderId && !$this->isLikelyAuthorUploader($uploaderId, $submissionId, $contextId)) {
+					continue;
+				}
 				return $f;
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Determine whether the user who uploaded a submission file is acting as an Author
+	 * rather than solely as editorial staff (Site Admin, Journal Manager, Section Editor, Assistant).
+	 *
+	 * @param int $userId
+	 * @param int|null $submissionId
+	 * @param int|null $contextId
+	 * @return bool
+	 */
+	protected function isLikelyAuthorUploader($userId, $submissionId = null, $contextId = null) {
+		if (!Capsule::schema()->hasTable('user_groups')) {
+			return true;
+		}
+
+		if ($submissionId && Capsule::schema()->hasTable('stage_assignments')) {
+			$stageRoles = Capsule::table('stage_assignments as sa')
+				->join('user_groups as ug', 'ug.user_group_id', '=', 'sa.user_group_id')
+				->where('sa.submission_id', (int) $submissionId)
+				->where('sa.user_id', (int) $userId)
+				->pluck('ug.role_id')
+				->all();
+
+			if (!empty($stageRoles)) {
+				$stageRoles = array_map('intval', $stageRoles);
+				return in_array(self::OJS_ROLE_AUTHOR, $stageRoles, true);
+			}
+		}
+
+		if (Capsule::schema()->hasTable('user_user_groups')) {
+			$query = Capsule::table('user_user_groups as uug')
+				->join('user_groups as ug', 'ug.user_group_id', '=', 'uug.user_group_id')
+				->where('uug.user_id', (int) $userId);
+			if ($contextId) {
+				$query->whereIn('ug.context_id', [0, (int) $contextId]);
+			}
+			$roles = array_map('intval', $query->pluck('ug.role_id')->all());
+			if (!empty($roles)) {
+				$staffRoles = [
+					self::OJS_ROLE_SITE_ADMIN,
+					self::OJS_ROLE_MANAGER,
+					self::OJS_ROLE_SUB_EDITOR,
+					self::OJS_ROLE_ASSISTANT,
+				];
+				$hasAuthor = in_array(self::OJS_ROLE_AUTHOR, $roles, true);
+				$hasStaff = !empty(array_intersect($roles, $staffRoles));
+				if ($hasStaff && !$hasAuthor) {
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -1430,9 +1591,20 @@ class PriorityWorkflowSynchronizer {
 	 * @param array $submissionFiles
 	 * @param string|null $initialCompletedAt
 	 * @param string $dateSubmitted
+	 * @param int|null $submissionId
+	 * @param int|null $contextId
 	 * @return string|null
 	 */
-	protected function determineRoundStartDate($roundNum, $roundStats, $decisions, $submissionFiles, $initialCompletedAt, $dateSubmitted) {
+	protected function determineRoundStartDate(
+		$roundNum,
+		$roundStats,
+		$decisions,
+		$submissionFiles,
+		$initialCompletedAt,
+		$dateSubmitted,
+		$submissionId = null,
+		$contextId = null
+	) {
 		if ($roundNum === 1) {
 			if (!empty($roundStats['firstAssignedAt'])) {
 				return $roundStats['firstAssignedAt'];
@@ -1444,19 +1616,33 @@ class PriorityWorkflowSynchronizer {
 			return $initialCompletedAt ?: $dateSubmitted;
 		}
 
-		// Round 2+: starts when author revision is received & new round created
+		// Round 2+: starts when author revision is received and new round created
 		$prevRoundDecision = null;
 		foreach ($decisions as $d) {
-			if ((int) $d['round'] === ($roundNum - 1) && in_array((int) $d['decision'], [self::OJS_DECISION_RESUBMIT, self::OJS_DECISION_PENDING_REVISIONS, self::OJS_DECISION_NEW_ROUND], true)) {
+			if (
+				(int) $d['round'] === ($roundNum - 1)
+				&& in_array((int) $d['decision'], [
+					self::OJS_DECISION_RESUBMIT,
+					self::OJS_DECISION_PENDING_REVISIONS,
+					self::OJS_DECISION_NEW_ROUND,
+				], true)
+			) {
 				$prevRoundDecision = $d;
 			}
 		}
 
 		if ($prevRoundDecision) {
-			$revFile = $this->findAuthorFileAfter($submissionFiles, $prevRoundDecision['dateDecided'], [
-				self::OJS_FILE_REVIEW_REVISION,
-				self::OJS_FILE_INTERNAL_REVIEW_REVISION,
-			]);
+			$revFile = $this->findAuthorFileAfter(
+				$submissionFiles,
+				$prevRoundDecision['dateDecided'],
+				[
+					self::OJS_FILE_REVIEW_REVISION,
+					self::OJS_FILE_INTERNAL_REVIEW_REVISION,
+				],
+				null,
+				$submissionId,
+				$contextId
+			);
 			if ($revFile) {
 				return $revFile['updatedAt'];
 			}
@@ -1575,7 +1761,7 @@ class PriorityWorkflowSynchronizer {
 	 * @param string|null $startedAt
 	 * @param string|null $completedAt
 	 * @param string|null $pausedSince
-	 * @param int $accumulatedPaused
+	 * @param int $pausedDays
 	 * @param int $targetDays
 	 * @param string $dayType
 	 * @param array $eval
@@ -1702,9 +1888,10 @@ class PriorityWorkflowSynchronizer {
 	 * @param array $stageTimeline
 	 * @param bool $isPublished
 	 * @param bool $isDeclined
+	 * @param int $stageId
 	 * @return array|null
 	 */
-	protected function resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined) {
+	protected function resolveCurrentStageItem($stageTimeline, $isPublished, $isDeclined, $stageId = 1) {
 		if ($isPublished) {
 			return [
 				'stageLogId' => null,
@@ -1723,10 +1910,27 @@ class PriorityWorkflowSynchronizer {
 		}
 
 		if ($isDeclined) {
+			$declinedStageKey = PriorityConstants::STAGE_INITIAL_SCREENING;
+			$declinedRound = 0;
+			if ($stageId === self::OJS_STAGE_INTERNAL_REVIEW || $stageId === self::OJS_STAGE_EXTERNAL_REVIEW) {
+				$declinedStageKey = PriorityConstants::STAGE_REVIEW;
+			} elseif ($stageId === self::OJS_STAGE_EDITING) {
+				$declinedStageKey = PriorityConstants::STAGE_COPYEDITING;
+			} elseif ($stageId === self::OJS_STAGE_PRODUCTION) {
+				$declinedStageKey = PriorityConstants::STAGE_PRODUCTION;
+			}
+			foreach (array_reverse($stageTimeline) as $item) {
+				if (!empty($item['startedAt'])) {
+					$declinedStageKey = $item['stageKey'];
+					$declinedRound = (int) ($item['round'] ?? 0);
+					break;
+				}
+			}
+
 			return [
 				'stageLogId' => null,
-				'stageKey' => PriorityConstants::STAGE_INITIAL_SCREENING,
-				'round' => 0,
+				'stageKey' => $declinedStageKey,
+				'round' => $declinedRound,
 				'subRound' => 0,
 				'slaStatus' => PriorityConstants::SLA_STATUS_COMPLETED,
 				'dueAt' => null,
@@ -1806,20 +2010,26 @@ class PriorityWorkflowSynchronizer {
 
 	/**
 	 * Format persisted activity log records into localized chronological public entries.
+	 * Resolves stageKey dynamically so switching language reflects the active locale immediately.
 	 *
 	 * @param PriorityActivityLog[] $activityLogObjects
+	 * @param string|null $locale
 	 * @return array
 	 */
-	protected function formatActivityLogs($activityLogObjects) {
+	protected function formatActivityLogs($activityLogObjects, $locale = null) {
 		$items = [];
 		foreach ($activityLogObjects as $logObj) {
+			$params = $logObj->getMessageParams();
+			if (!empty($params['stageKey']) && empty($params['stage'])) {
+				$params['stage'] = $this->translateStageName($params['stageKey'], $locale);
+			}
 			$items[] = [
 				'activityLogId' => $logObj->getId(),
 				'eventType' => $logObj->getEventType(),
 				'messageKey' => $logObj->getMessageKey(),
-				'messageParams' => $logObj->getMessageParams(),
+				'messageParams' => $params,
 				'occurredAt' => $logObj->getOccurredAt(),
-				'translatedMessage' => $this->translateSafe($logObj->getMessageKey(), $logObj->getMessageParams()),
+				'translatedMessage' => $this->translateSafe($logObj->getMessageKey(), $params, $locale),
 			];
 		}
 		return $items;
@@ -1829,55 +2039,29 @@ class PriorityWorkflowSynchronizer {
 	 * Translate a stage key into its localized display label.
 	 *
 	 * @param string $stageKey
-	 * @param string $locale
+	 * @param string|null $locale
 	 * @return string
 	 */
-	protected function translateStageName($stageKey, $locale) {
-		return $this->translateSafe('plugins.generic.priorityDashboard.stage.' . $stageKey);
+	protected function translateStageName($stageKey, $locale = null) {
+		return $this->translateSafe('plugins.generic.priorityDashboard.stage.' . $stageKey, [], $locale);
 	}
 
 	/**
-	 * Safely translate a locale key using OJS localization when available.
+	 * Safely translate a locale key using OJS localization with optional explicit locale override.
 	 *
 	 * @param string $key
 	 * @param array $params
+	 * @param string|null $locale
 	 * @return string
 	 */
-	protected function translateSafe($key, $params = []) {
+	protected function translateSafe($key, $params = [], $locale = null) {
+		if (class_exists('AppLocale') && method_exists('AppLocale', 'translate')) {
+			return AppLocale::translate($key, $params, $locale);
+		}
 		if (function_exists('__')) {
-			return __($key, $params);
+			return __($key, $params, $locale);
 		}
 		return $key;
-	}
-
-	/**
-	 * Fetch configured working days (ISO-8601: 1=Mon .. 7=Sun) for a journal from plugin_settings.
-	 * Defaults to Monday-Friday ([1, 2, 3, 4, 5]).
-	 *
-	 * @param int $contextId
-	 * @return int[]
-	 */
-	protected function fetchWorkingDaysForContext($contextId) {
-		if (!Capsule::schema()->hasTable('plugin_settings')) {
-			return PriorityConstants::DEFAULT_WORKING_DAYS;
-		}
-		$row = Capsule::table('plugin_settings')
-			->where('plugin_name', 'prioritydashboardplugin')
-			->where('context_id', (int) $contextId)
-			->where('setting_name', 'workingDays')
-			->first();
-		if (!$row || trim((string) $row->setting_value) === '') {
-			return PriorityConstants::DEFAULT_WORKING_DAYS;
-		}
-		$days = [];
-		foreach (explode(',', (string) $row->setting_value) as $part) {
-			$d = (int) trim($part);
-			if ($d >= 1 && $d <= 7 && !in_array($d, $days, true)) {
-				$days[] = $d;
-			}
-		}
-		sort($days);
-		return !empty($days) ? $days : PriorityConstants::DEFAULT_WORKING_DAYS;
 	}
 
 	/**

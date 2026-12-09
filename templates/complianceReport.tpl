@@ -134,8 +134,22 @@
 									{translate key="plugins.generic.priorityDashboard.stage.`$sRow.stageKey`"}
 								{/if}
 							</td>
-							<td>{$sRow.targetDays|escape} {translate key="plugins.generic.priorityDashboard.unit.workingDays"}</td>
-							<td>{$sRow.netDays|escape} {translate key="plugins.generic.priorityDashboard.unit.workingDays"}</td>
+							<td>
+								{$sRow.targetDays|escape}
+								{if $sRow.dayType == 'calendar'}
+									{translate key="plugins.generic.priorityDashboard.unit.calendarDays"}
+								{else}
+									{translate key="plugins.generic.priorityDashboard.unit.workingDays"}
+								{/if}
+							</td>
+							<td>
+								{$sRow.netDays|escape}
+								{if $sRow.dayType == 'calendar'}
+									{translate key="plugins.generic.priorityDashboard.unit.calendarDays"}
+								{else}
+									{translate key="plugins.generic.priorityDashboard.unit.workingDays"}
+								{/if}
+							</td>
 							<td>{$sRow.pausedDays|escape} {translate key="plugins.generic.priorityDashboard.unit.days"}</td>
 							<td>
 								<span class="pd-pill pd-pill-{$sRow.slaStatus|escape}">

@@ -1,6 +1,7 @@
 <?php
+
 /**
- * @file classes/tasks/PriorityReminderScheduledTask.inc.php
+ * @file plugins/generic/priorityDashboard/classes/tasks/PriorityReminderScheduledTask.inc.php
  *
  * Copyright (c) 2026 Indaka Barody
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
@@ -14,59 +15,63 @@
 
 import('lib.pkp.classes.scheduledTask.ScheduledTask');
 
-class PriorityReminderScheduledTask extends ScheduledTask
-{
-    /**
-     * @copydoc ScheduledTask::getName()
-     */
-    public function getName()
-    {
-        return __('plugins.generic.priorityDashboard.task.name');
-    }
+class PriorityReminderScheduledTask extends ScheduledTask {
+	/**
+	 * @copydoc ScheduledTask::getName()
+	 */
+	public function getName() {
+		return __('plugins.generic.priorityDashboard.task.name');
+	}
 
-    /**
-     * @copydoc ScheduledTask::executeActions()
-     */
-    protected function executeActions()
-    {
-        $plugin = PluginRegistry::getPlugin('generic', 'prioritydashboardplugin');
-        if (!$plugin) {
-            PluginRegistry::loadCategory('generic');
-            $plugin = PluginRegistry::getPlugin('generic', 'prioritydashboardplugin');
-        }
-        if (!$plugin) {
-            import('plugins.generic.priorityDashboard.PriorityDashboardPlugin');
-            $plugin = new PriorityDashboardPlugin();
-            $plugin->addLocaleData();
-        }
+	/**
+	 * @copydoc ScheduledTask::executeActions()
+	 */
+	protected function executeActions() {
+		$plugin = PluginRegistry::getPlugin('generic', 'prioritydashboardplugin');
+		if (!$plugin) {
+			PluginRegistry::loadCategory('generic');
+			$plugin = PluginRegistry::getPlugin('generic', 'prioritydashboardplugin');
+		}
+		if (!$plugin) {
+			import('plugins.generic.priorityDashboard.PriorityDashboardPlugin');
+			$plugin = new PriorityDashboardPlugin();
+			$plugin->register('generic', 'plugins/generic/priorityDashboard');
+		}
 
-        $plugin->ensureSchemaInstalled();
-        $services = $plugin->getServices();
-        $enabledContextIds = $plugin->getEnabledContextIds();
+		$plugin->ensureSchemaInstalled();
+		$services = $plugin->getServices();
+		$enabledContextIds = $plugin->getEnabledContextIds();
 
-        if (empty($enabledContextIds)) {
-            $this->addExecutionLogEntry(__('plugins.generic.priorityDashboard.task.noEnabledJournals'));
-            return true;
-        }
+		if (empty($enabledContextIds)) {
+			$this->addExecutionLogEntry(__('plugins.generic.priorityDashboard.task.noEnabledJournals'));
+			return true;
+		}
 
-        $lastRunDate = $plugin->getSetting(0, 'lastScheduledRunDate');
-        $baseUrl = rtrim((string) Config::getVar('general', 'base_url'), '/') . '/index.php/index/priorityDashboard';
+		$lastRunDate = $plugin->getSetting(0, 'lastScheduledRunDate');
 
-        $result = $services['notificationService']->dispatchScheduledDigests($enabledContextIds, $baseUrl, $lastRunDate ?: null);
+		// Pass null baseDashboardUrl so PriorityNotificationService builds journal-context URLs
+		// compatible with <lazy-load>1</lazy-load>, restful_urls, and per-journal base_url overrides.
+		$result = $services['notificationService']->dispatchScheduledDigests(
+			$enabledContextIds,
+			null,
+			$lastRunDate ?: null
+		);
 
-        // Enforce 12-month retention policy on access verification attempts
-        $purgedRows = $services['accessDao']->purgeExpiredAccessAttempts(PriorityConstants::DEFAULT_ACCESS_LOG_RETENTION_MONTHS);
+		// Enforce 12-month retention policy on access verification attempts
+		$purgedRows = $services['accessDao']->purgeExpiredAccessAttempts(
+			PriorityConstants::DEFAULT_ACCESS_LOG_RETENTION_MONTHS
+		);
 
-        $plugin->updateSetting(0, 'lastScheduledRunDate', date('Y-m-d'), 'string');
+		$plugin->updateSetting(0, 'lastScheduledRunDate', date('Y-m-d'), 'string');
 
-        $this->addExecutionLogEntry(
-            __('plugins.generic.priorityDashboard.task.completedSummary', [
-                'digestsSent' => $result['digestsSent'],
-                'remindersLogged' => $result['remindersLogged'],
-                'purgedRows' => $purgedRows,
-            ]),
-        );
+		$this->addExecutionLogEntry(
+			__('plugins.generic.priorityDashboard.task.completedSummary', [
+				'digestsSent' => $result['digestsSent'],
+				'remindersLogged' => $result['remindersLogged'],
+				'purgedRows' => $purgedRows,
+			])
+		);
 
-        return true;
-    }
+		return true;
+	}
 }

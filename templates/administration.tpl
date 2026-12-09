@@ -42,56 +42,62 @@
 			</form>
 		</div>
 
+		{if !$isSiteAdmin}
+			<p class="pd-hint">{translate key="plugins.generic.priorityDashboard.admin.slaReadOnlyHint"}</p>
+		{/if}
+
 		<form method="post" action="{url page="priorityDashboard" op="saveSlaConfig"}" class="pd-form-grid">
 			<input type="hidden" name="csrfToken" value="{$csrfToken|escape}">
 			<input type="hidden" name="contextId" value="{$selectedJournalId|escape}">
 
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.initialMinDays"}</label>
-				<input type="number" min="1" name="initialMinDays" value="{$slaConfigs.initial_screening.minDays|escape}">
+				<input type="number" min="1" name="initialMinDays" value="{$slaConfigs.initial_screening.minDays|escape}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.initialTargetDays"}</label>
-				<input type="number" min="1" name="initialTargetDays" value="{$slaConfigs.initial_screening.targetDays|escape}">
+				<input type="number" min="1" name="initialTargetDays" value="{$slaConfigs.initial_screening.targetDays|escape}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.initialDayType"}</label>
-				<select name="initialDayType">
+				<select name="initialDayType" {if !$isSiteAdmin}disabled{/if}>
 					<option value="working" {if $slaConfigs.initial_screening.dayType == 'working'}selected{/if}>{translate key="plugins.generic.priorityDashboard.unit.workingDays"}</option>
 					<option value="calendar" {if $slaConfigs.initial_screening.dayType == 'calendar'}selected{/if}>{translate key="plugins.generic.priorityDashboard.unit.calendarDays"}</option>
 				</select>
 			</div>
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.reviewRound1Days"}</label>
-				<input type="number" min="1" name="reviewRound1Days" value="{$slaConfigs.review_round_1.targetDays|escape}">
+				<input type="number" min="1" name="reviewRound1Days" value="{$slaConfigs.review_round_1.targetDays|escape}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.reviewRoundNextDays"}</label>
-				<input type="number" min="1" name="reviewRoundNextDays" value="{$slaConfigs.review_round_next.targetDays|escape}">
+				<input type="number" min="1" name="reviewRoundNextDays" value="{$slaConfigs.review_round_next.targetDays|escape}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
 			<div class="pd-field">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.approachingThresholdDays"}</label>
-				<input type="number" min="0" name="approachingThresholdDays" value="{$approachingThreshold|escape}">
+				<input type="number" min="0" name="approachingThresholdDays" value="{$approachingThreshold|escape}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
 			<div class="pd-field pd-field-full">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.workingDays"}</label>
-				<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;">
+				<div class="pd-weekday-grid">
 					{foreach from=$weekdayOptions key="dayNum" item="dayLabel"}
-						<label style="display:inline-flex;align-items:center;gap:6px;font-weight:normal;cursor:pointer;">
-							<input type="checkbox" name="workingDays[]" value="{$dayNum|escape}" {if in_array($dayNum, $workingDays)}checked{/if}>
+						<label class="pd-weekday-option">
+							<input type="checkbox" name="workingDays[]" value="{$dayNum|escape}" {if in_array($dayNum, $workingDays)}checked{/if} {if !$isSiteAdmin}disabled{/if}>
 							<span>{$dayLabel|escape}</span>
 						</label>
 					{/foreach}
 				</div>
-				<small style="color:#64748b;display:block;margin-top:4px;">{translate key="plugins.generic.priorityDashboard.settings.workingDaysDesc"}</small>
+				<small class="pd-hint">{translate key="plugins.generic.priorityDashboard.settings.workingDaysDesc"}</small>
 			</div>
 			<div class="pd-field pd-field-full">
 				<label>{translate key="plugins.generic.priorityDashboard.settings.supportContact"}</label>
-				<input type="text" name="supportContact" value="{$supportContact|escape}" placeholder="https://wa.me/... / cs@journal.org">
+				<input type="text" name="supportContact" value="{$supportContact|escape}" placeholder="{translate key="plugins.generic.priorityDashboard.settings.supportContactPlaceholder"}" {if !$isSiteAdmin}disabled{/if}>
 			</div>
-			<div class="pd-field pd-field-full">
-				<button type="submit" class="pd-btn pd-btn-primary">{translate key="common.save"}</button>
-			</div>
+			{if $isSiteAdmin}
+				<div class="pd-field pd-field-full">
+					<button type="submit" class="pd-btn pd-btn-primary">{translate key="common.save"}</button>
+				</div>
+			{/if}
 		</form>
 	</section>
 	{/if}
@@ -128,7 +134,7 @@
 			<tbody>
 				{if $holidays|@count == 0}
 					<tr>
-						<td colspan="3" class="pd-empty-cell">{translate key="plugins.generic.priorityDashboard.admin.noHolidays"}</td>
+						<td colspan="{if $isSiteAdmin}3{else}2{/if}" class="pd-empty-cell">{translate key="plugins.generic.priorityDashboard.admin.noHolidays"}</td>
 					</tr>
 				{else}
 					{foreach from=$holidays item="h"}

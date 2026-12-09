@@ -8,7 +8,7 @@
  * or has been deactivated.
  *}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{$currentLocale|replace:"_":"-"|escape}">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,6 +18,13 @@
 </head>
 <body class="ap-body ap-gate-body">
 	<main class="ap-gate-card">
+		{if $langIdUrl && $langEnUrl}
+			<div class="ap-lang-switch">
+				<a href="{$langIdUrl|escape}" class="{if $currentLocale == 'id_ID'}ap-lang-active{/if}">ID</a>
+				<span>&middot;</span>
+				<a href="{$langEnUrl|escape}" class="{if $currentLocale != 'id_ID'}ap-lang-active{/if}">EN</a>
+			</div>
+		{/if}
 		{if $journalName}
 			<div class="ap-meta-line">{$journalName|escape}{if $submissionId} &middot; #{$submissionId|escape}{/if}</div>
 		{/if}

@@ -41,8 +41,8 @@
 						{translate key="plugins.generic.priorityDashboard.link.inactive"}
 					{/if}
 				</span>
-				{if $expiresAt}
-					<span class="pd-hint">{translate key="plugins.generic.priorityDashboard.result.expiresOn" date=$expiresAt|date_format:"%d %b %Y"}</span>
+				{if $expiresAtFormatted}
+					<span class="pd-hint">{translate key="plugins.generic.priorityDashboard.result.expiresOn" date=$expiresAtFormatted}</span>
 				{/if}
 			</div>
 

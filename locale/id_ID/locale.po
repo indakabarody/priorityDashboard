@@ -588,7 +588,7 @@ msgid "plugins.generic.priorityDashboard.author.issueAssigned"
 msgstr "Diplot ke Issue: {$issue}"
 
 msgid "plugins.generic.priorityDashboard.author.dayOfTarget"
-msgstr "Hari ke-{$current} dari {$target} hari kerja"
+msgstr "Hari ke-{$current} dari {$target} {$unit}"
 
 msgid "plugins.generic.priorityDashboard.author.dayNumber"
 msgstr "Hari ke-{$current}"
@@ -753,10 +753,13 @@ msgid "plugins.generic.priorityDashboard.csv.complianceRate"
 msgstr "Tingkat Kepatuhan"
 
 msgid "plugins.generic.priorityDashboard.csv.targetDays"
-msgstr "Target SLA (Hari Kerja)"
+msgstr "Target SLA"
 
 msgid "plugins.generic.priorityDashboard.csv.netRealizationDays"
-msgstr "Realisasi Bersih (Hari Kerja)"
+msgstr "Realisasi Bersih"
+
+msgid "plugins.generic.priorityDashboard.csv.dayType"
+msgstr "Jenis Hari"
 
 msgid "plugins.generic.priorityDashboard.csv.authorPauseDays"
 msgstr "Jeda Menunggu Author (Hari)"
@@ -796,3 +799,66 @@ msgstr "Sabtu"
 
 msgid "plugins.generic.priorityDashboard.weekday.7"
 msgstr "Minggu"
+
+msgid "plugins.generic.priorityDashboard.field.submissionIdPlaceholder"
+msgstr "Contoh: 2041"
+
+msgid "plugins.generic.priorityDashboard.settings.supportContactPlaceholder"
+msgstr "https://wa.me/... atau cs@jurnal.org"
+
+msgid "plugins.generic.priorityDashboard.admin.slaReadOnlyHint"
+msgstr "Parameter SLA per jurnal dikelola oleh Admin OJS (tampilan hanya-baca)."
+
+msgid "plugins.generic.priorityDashboard.admin.userFallback"
+msgstr "Pengguna #{$id}"
+
+msgid "plugins.generic.priorityDashboard.author.decisionCompletedDesc"
+msgstr "Keputusan editorial untuk naskah ini telah selesai. Link arsip ini tetap dapat diakses hingga 3 bulan."
+
+msgid "plugins.generic.priorityDashboard.issue.volume"
+msgstr "Vol. {$volume}"
+
+msgid "plugins.generic.priorityDashboard.issue.number"
+msgstr "No. {$number}"
+
+msgid "plugins.generic.priorityDashboard.error.qrPayloadTooLong"
+msgstr "Panjang data QR melebihi batas maksimum yang didukung (271 byte)."
+
+msgid "plugins.generic.priorityDashboard.error.qrEncodingFailed"
+msgstr "Terjadi kesalahan saat menyusun codeword QR."
+
+msgid "plugins.generic.priorityDashboard.monthShort.1"
+msgstr "Jan"
+
+msgid "plugins.generic.priorityDashboard.monthShort.2"
+msgstr "Feb"
+
+msgid "plugins.generic.priorityDashboard.monthShort.3"
+msgstr "Mar"
+
+msgid "plugins.generic.priorityDashboard.monthShort.4"
+msgstr "Apr"
+
+msgid "plugins.generic.priorityDashboard.monthShort.5"
+msgstr "Mei"
+
+msgid "plugins.generic.priorityDashboard.monthShort.6"
+msgstr "Jun"
+
+msgid "plugins.generic.priorityDashboard.monthShort.7"
+msgstr "Jul"
+
+msgid "plugins.generic.priorityDashboard.monthShort.8"
+msgstr "Agu"
+
+msgid "plugins.generic.priorityDashboard.monthShort.9"
+msgstr "Sep"
+
+msgid "plugins.generic.priorityDashboard.monthShort.10"
+msgstr "Okt"
+
+msgid "plugins.generic.priorityDashboard.monthShort.11"
+msgstr "Nov"
+
+msgid "plugins.generic.priorityDashboard.monthShort.12"
+msgstr "Des"

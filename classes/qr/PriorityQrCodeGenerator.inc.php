@@ -1,6 +1,7 @@
 <?php
+
 /**
- * @file classes/qr/PriorityQrCodeGenerator.inc.php
+ * @file plugins/generic/priorityDashboard/classes/qr/PriorityQrCodeGenerator.inc.php
  *
  * Copyright (c) 2026 Indaka Barody
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
@@ -150,7 +151,10 @@ class PriorityQrCodeGenerator {
 		}
 
 		if ($selectedVersion === null) {
-			throw new InvalidArgumentException('QR payload exceeds maximum supported length (271 bytes).');
+			$msg = function_exists('__')
+				? __('plugins.generic.priorityDashboard.error.qrPayloadTooLong')
+				: 'QR payload exceeds maximum supported length (271 bytes).';
+			throw new InvalidArgumentException($msg);
 		}
 
 		$spec = self::$versionSpecs[$selectedVersion];
@@ -197,7 +201,10 @@ class PriorityQrCodeGenerator {
 		// Split into blocks, compute Reed-Solomon EC codewords, and interleave
 		$interleaved = $this->interleaveWithEcc($dataCodewords, $ecPerBlock, $g1Blocks, $g1DataCw, $g2Blocks, $g2DataCw);
 		if (count($interleaved) !== $totalCodewords) {
-			throw new RuntimeException('QR codeword interleaving length mismatch.');
+			$msg = function_exists('__')
+				? __('plugins.generic.priorityDashboard.error.qrEncodingFailed')
+				: 'QR codeword interleaving length mismatch.';
+			throw new RuntimeException($msg);
 		}
 
 		// Build base matrix with function patterns
@@ -349,6 +356,12 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Draw finder patterns, timing patterns, alignment patterns, dark module, and format/version placeholders.
+	 *
+	 * @param array &$matrix
+	 * @param array &$isFunction
+	 * @param int $version
+	 * @param int $ecIndicator
+	 * @return void
 	 */
 	protected function drawFunctionPatterns(&$matrix, &$isFunction, $version, $ecIndicator) {
 		$dim = count($matrix);
@@ -485,18 +498,18 @@ class PriorityQrCodeGenerator {
 		}
 		$bits = (($data << 10) | $rem) ^ 0x5412;
 
-		// First copy around top-left finder
+		// First copy around top-left finder (ISO/IEC 18004: bit 14 MSB at (8,0) .. bit 0 LSB at (0,8))
 		for ($i = 0; $i <= 5; $i++) {
-			$matrix[8][$i] = ($bits >> $i) & 1;
+			$matrix[8][$i] = ($bits >> (14 - $i)) & 1;
 		}
-		$matrix[8][7] = ($bits >> 6) & 1;
+		$matrix[8][7] = ($bits >> 8) & 1;
 		$matrix[8][8] = ($bits >> 7) & 1;
-		$matrix[7][8] = ($bits >> 8) & 1;
+		$matrix[7][8] = ($bits >> 6) & 1;
 		for ($i = 9; $i < 15; $i++) {
-			$matrix[14 - $i][8] = ($bits >> $i) & 1;
+			$matrix[14 - $i][8] = ($bits >> (14 - $i)) & 1;
 		}
 
-		// Second copy along bottom-left and top-right
+		// Second copy along bottom-left and top-right (ISO/IEC 18004: bit 0 at (8,dim-1), bit 14 at (dim-1,8))
 		for ($i = 0; $i < 8; $i++) {
 			$matrix[8][$dim - 1 - $i] = ($bits >> $i) & 1;
 		}
@@ -507,6 +520,11 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Zig-zag placement of interleaved data + EC bits.
+	 *
+	 * @param array &$matrix
+	 * @param array &$isFunction
+	 * @param int[] $codewords
+	 * @return void
 	 */
 	protected function placeCodewords(&$matrix, &$isFunction, $codewords) {
 		$dim = count($matrix);
@@ -535,6 +553,11 @@ class PriorityQrCodeGenerator {
 
 	/**
 	 * Apply one of the 8 standard ISO QR mask formulas to non-function modules.
+	 *
+	 * @param array &$matrix
+	 * @param array &$isFunction
+	 * @param int $mask
+	 * @return void
 	 */
 	protected function applyMask(&$matrix, &$isFunction, $mask) {
 		$dim = count($matrix);
